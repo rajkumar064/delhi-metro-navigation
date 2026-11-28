@@ -311,7 +311,7 @@
             </defs>
             <g id="map-viewport-group">
               <rect x="-600" y="-600" width="5600" height="3800" fill="url(#grid-pattern)" />
-              <path d="M 1180 120 C 1270 320, 1340 530, 1475 835 C 1560 1020, 1695 1130, 1715 1280 C 1735 1370, 1825 1410, 1845 1510 C 1890 1660, 1995 1795, 2110 1920 C 2210 2030, 2320 2180, 2440 2360" fill="none" stroke="#bae6fd" stroke-width="36" stroke-linecap="round" opacity="0.72" />
+              <path d="M 1490 120 C 1505 275, 1610 405, 1590 518 C 1570 631, 1438 754, 1475 835 C 1560 1020, 1695 1130, 1715 1280 C 1735 1370, 1825 1410, 1845 1510 C 1890 1660, 1995 1795, 2110 1920 C 2210 2030, 2320 2180, 2440 2360" fill="none" stroke="#bae6fd" stroke-width="36" stroke-linecap="round" opacity="0.72" />
               <text x="1935" y="1720" fill="#0284c7" font-size="13" font-weight="800" letter-spacing="4" transform="rotate(47 1935 1720)" opacity="0.85">YAMUNA RIVER</text>
               <g id="map-lines-layer"></g>
               <g id="map-route-layer"></g>
@@ -567,7 +567,7 @@
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
-            <input id="dir-search-input" type="search" placeholder="Search any station by name or line..." oninput="resetDirAndFilter()" class="pl-9 pr-3.5 py-2.5 sm:py-2 text-sm sm:text-xs rounded-xl border border-slate-300 w-full focus:outline-none focus:ring-2 focus:ring-red-500" />
+            <input id="dir-search-input" type="search" placeholder="Search stations, lines or attractions…" oninput="resetDirAndFilter()" class="pl-9 pr-3.5 py-2.5 sm:py-2 text-sm sm:text-xs rounded-xl border border-slate-300 w-full focus:outline-none focus:ring-2 focus:ring-red-500" />
           </div>
           <select id="dir-line-select" onchange="resetDirAndFilter()" class="px-3 py-2.5 sm:py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white sm:w-56"></select>
         </div>
@@ -655,6 +655,439 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-[84px] md:bottom-6 z-[95] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl anim-slide-up max-w-[90vw] text-center"></div>
 
+  <script>
+const TOURIST_PLACES = {
+  "Chandni Chowk": [
+    {
+      "name": "Gurdwara Sis Ganj Sahib",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    },
+    {
+      "name": "Fatehpuri Masjid",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Rajiv Chowk": [
+    {
+      "name": "Connaught Place",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    },
+    {
+      "name": "Jantar Mantar",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Central Secretariat": [
+    {
+      "name": "India Gate",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    },
+    {
+      "name": "Rashtrapati Bhavan",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Qutab Minar": [
+    {
+      "name": "Qutub Minar",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Chhatarpur": [
+    {
+      "name": "Chhatarpur Temple",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Nehru Place": [
+    {
+      "name": "ISKCON Temple",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Tughlakabad Station": [
+    {
+      "name": "Tughlaqabad Fort",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Khan Market": [
+    {
+      "name": "Khan Market",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Akshardham": [
+    {
+      "name": "Swaminarayan Akshardham",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Supreme Court": [
+    {
+      "name": "National Crafts Museum",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    },
+    {
+      "name": "National Science Centre",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Rithala": [
+    {
+      "name": "Adventure Island",
+      "source": "https://delhitourism.gov.in/itinerary/metro_itinerary.html"
+    }
+  ],
+  "Noida Sector-50": [
+    {
+      "name": "Meghdootam Park",
+      "source": "https://nmrcnoida.com/Passenger-Information/Places-of-Interest"
+    }
+  ],
+  "Noida Sector-76": [
+    {
+      "name": "Ved Van Park",
+      "source": "https://nmrcnoida.com/Passenger-Information/Places-of-Interest"
+    }
+  ],
+  "Noida Sector-101": [
+    {
+      "name": "Ved Van Park",
+      "source": "https://nmrcnoida.com/Passenger-Information/Places-of-Interest"
+    }
+  ],
+  "Noida Sector-137": [
+    {
+      "name": "Biodiversity Park",
+      "source": "https://nmrcnoida.com/Passenger-Information/Places-of-Interest"
+    }
+  ],
+  "Knowledge Park-II": [
+    {
+      "name": "India Expo Centre",
+      "source": "https://nmrcnoida.com/Passenger-Information/Places-of-Interest"
+    }
+  ],
+  "Sarai Kale Khan - Nizamuddin": [
+    {
+      "name": "Hazrat Nizamuddin ki Baoli",
+      "source": "https://delhitourism.gov.in/dt/explore_the_city/hazrat_nizamuddin_ki_baoli.html"
+    }
+  ],
+  "Mandi House": [
+    {
+      "name": "Agrasen ki Baoli",
+      "source": "https://www.delhitourism.gov.in/dt/explore_the_city/agrasen_ki_baoli.html"
+    }
+  ],
+  "Janpath": [
+    {
+      "name": "Agrasen ki Baoli",
+      "source": "https://www.delhitourism.gov.in/dt/explore_the_city/agrasen_ki_baoli.html"
+    }
+  ],
+  "Jangpura": [
+    {
+      "name": "Humayun’s Tomb",
+      "source": "https://delhitourism.gov.in/dt/explore_the_city/humayuns_tomb.html"
+    }
+  ],
+  "IIT": [
+    {
+      "name": "Hauz Khas Fort",
+      "source": "https://www.delhitourism.gov.in/dt/explore_the_city/hauz_khas_fort.html"
+    }
+  ],
+  "Chawri Bazar": [
+    {
+      "name": "Ghalib ki Haveli",
+      "source": "https://www.delhitourism.gov.in/dt/unexplored_delhi/mirza_ghalib_ki_haveli.html"
+    },
+    {
+      "name": "Jama Masjid",
+      "source": "https://delhitourism.gov.in/tourist_place/jama_masjid.html"
+    }
+  ],
+  "Dwarka Sector-14": [
+    {
+      "name": "Vegas Mall",
+      "source": "https://www.delhitourism.gov.in/dt/shop_in_delhi/vegas_mall.html"
+    }
+  ],
+  "Rajouri Garden": [
+    {
+      "name": "Rajouri Garden Market",
+      "source": "https://delhitourism.gov.in/dt/delhi_delicacies/rajouri_garden.html"
+    }
+  ],
+  "Laxmi Nagar": [
+    {
+      "name": "Lal Quarter Market",
+      "source": "https://delhitourism.gov.in/dt/shop_in_delhi/lal_quarter_market.html"
+    }
+  ],
+  "Preet Vihar": [
+    {
+      "name": "Lal Quarter Market",
+      "source": "https://delhitourism.gov.in/dt/shop_in_delhi/lal_quarter_market.html"
+    }
+  ],
+  "Nirman Vihar": [
+    {
+      "name": "V3S Mall",
+      "source": "https://www.delhitourism.gov.in/dt/shop_in_delhi/v3s_mall.html"
+    }
+  ],
+  "Jama Masjid": [
+    {
+      "name": "Meena Bazaar",
+      "source": "https://delhitourism.gov.in/dt/shop_in_delhi/meena_bazaar.html"
+    },
+    {
+      "name": "Jama Masjid",
+      "source": "https://delhitourism.gov.in/tourist_place/jama_masjid.html"
+    }
+  ],
+  "R.K. Puram": [
+    {
+      "name": "Neela Hauz Biodiversity Park",
+      "source": "https://www.delhitourism.gov.in/dt/biodiversity_parks/neela_hauz_biodiversity_park.html"
+    }
+  ],
+  "Vasant Vihar": [
+    {
+      "name": "Aravalli Biodiversity Park",
+      "source": "https://delhitourism.gov.in/dt/biodiversity_parks/aravalli_biodiversity_park.html"
+    }
+  ],
+  "Jor Bagh": [
+    {
+      "name": "Lodi Gardens",
+      "source": "https://delhitourism.gov.in/dt/explore_the_city/lodi_gardens_lake.html"
+    },
+    {
+      "name": "Safdarjung’s Tomb",
+      "source": "https://delhitourism.gov.in/tourist_place/safdarjang_tomb.html"
+    }
+  ],
+  "JLN Stadium": [
+    {
+      "name": "Sunder Nursery",
+      "source": "https://www.delhitourism.gov.in/entertainment/sunder_nursery.html"
+    }
+  ],
+  "South Extension": [
+    {
+      "name": "Moth ki Masjid",
+      "source": "https://www.delhitourism.gov.in/dt/unexplored_delhi/moth_mosque.html"
+    }
+  ],
+  "Lajpat Nagar": [
+    {
+      "name": "Defence Colony Market",
+      "source": "https://delhitourism.gov.in/dt/shop_in_delhi/defence_colony_market.html"
+    }
+  ],
+  "Malviya Nagar": [
+    {
+      "name": "DLF Avenue",
+      "source": "https://delhitourism.gov.in/dt/shop_in_delhi/dlf_avenue_mall.html"
+    }
+  ],
+  "Karol Bagh": [
+    {
+      "name": "Karol Bagh Market",
+      "source": "https://www.delhitourism.gov.in/dt/delhi_delicacies/karol_bagh.html"
+    }
+  ],
+  "Kalkaji Mandir": [
+    {
+      "name": "Lotus Temple",
+      "source": "https://delhitourism.gov.in/tourist_place/bahai_temple.html"
+    }
+  ],
+  "Netaji Subhash Place": [
+    {
+      "name": "Dilli Haat Pitampura",
+      "source": "https://delhitourism.gov.in/dttdc/pdf/manual%201.pdf"
+    }
+  ],
+  "Dilli Haat - INA": [
+    {
+      "name": "Dilli Haat INA",
+      "source": "https://www.delhitourism.gov.in/delhitourism/hindi/pdf/small-book.pdf"
+    }
+  ],
+  "Tilak Nagar": [
+    {
+      "name": "Dilli Haat Janakpuri",
+      "source": "https://www.delhitourism.gov.in/tourist_place/dilli_haat_janakpuri.html"
+    }
+  ],
+  "Janakpuri East": [
+    {
+      "name": "Dilli Haat Janakpuri",
+      "source": "https://www.delhitourism.gov.in/tourist_place/dilli_haat_janakpuri.html"
+    }
+  ],
+  "Saket": [
+    {
+      "name": "Garden of Five Senses",
+      "source": "https://delhitourism.gov.in/tourist_place/garden_of_five_senses.html"
+    }
+  ],
+  "Tikri Kalan": [
+    {
+      "name": "Azad Hind Gram",
+      "source": "https://delhitourism.gov.in/tourist_place/azad_hind_gram.html"
+    }
+  ],
+  "Badarpur Border": [
+    {
+      "name": "Historic gateways of Badarpur",
+      "source": "https://archaeology.delhi.gov.in/archaeology/gateways-badarpur"
+    }
+  ],
+  "Lal Quila": [
+    {
+      "name": "Red Fort",
+      "source": "https://www.delhitourism.gov.in/dt/explore_the_city/red_fort_archaeological_museum.html"
+    }
+  ],
+  "Botanical Garden": [
+    {
+      "name": "Okhla Bird Sanctuary",
+      "source": "https://gbnagar.nic.in/tourist-place/okhla-bird-sanctuary/"
+    }
+  ],
+  "Okhla Bird Sanctuary": [
+    {
+      "name": "Okhla Bird Sanctuary",
+      "source": "https://gbnagar.nic.in/tourist-place/okhla-bird-sanctuary/"
+    }
+  ],
+  "Begumpul": [
+    {
+      "name": "Abu Lane Market",
+      "source": "https://ncrtc.in/interactive-map/"
+    },
+    {
+      "name": "Lal Kurti Market",
+      "source": "https://ncrtc.in/interactive-map/"
+    }
+  ],
+  "Cyber City": [
+    {
+      "name": "DLF CyberHub",
+      "source": "https://www.dlf.in/annual_docket/Annual-report-2024-25.pdf"
+    }
+  ],
+  "Raja Nahar Singh (Ballabhgarh)": [
+    {
+      "name": "Raja Nahar Singh Mahal",
+      "source": "https://faridabad.nic.in/tourist-place/nahar-singh-mahal/"
+    }
+  ],
+  "Noida Sector-18": [
+    {
+      "name": "DLF Mall of India",
+      "source": "https://www.dlf.in/offices/pdf/DCCDL_Sustainability_Report_FY24_25.pdf"
+    }
+  ],
+  "Vishwavidyalaya": [
+    {
+      "name": "Mutiny Memorial",
+      "source": "https://archaeology.delhi.gov.in/archaeology/mutiny-memorial"
+    }
+  ],
+  "Civil Lines": [
+    {
+      "name": "Kamla Nehru Biodiversity Park",
+      "source": "https://www.delhitourism.gov.in/dt/biodiversity_parks/kamla_nehru_biodiversity_park.html"
+    }
+  ],
+  "Kashmere Gate": [
+    {
+      "name": "Dara Shikoh Library",
+      "source": "https://archaeology.delhi.gov.in/archaeology/dara-shikoh-library-building"
+    }
+  ],
+  "Green Park": [
+    {
+      "name": "Hauz Khas Village",
+      "source": "https://delhitourism.gov.in/dt/delhi_delicacies/hauz_khas_village_%28hkv%29.html"
+    }
+  ],
+  "Hauz Khas": [
+    {
+      "name": "Chor Minar",
+      "source": "https://delhitourism.gov.in/dt/unexplored_delhi/chor_minar.html"
+    }
+  ],
+  "Sir M. Vishweshwaraiah Moti Bagh": [
+    {
+      "name": "National Rose Garden",
+      "source": "https://www.delhitourism.gov.in/dt/explore_the_city/national_rose_garden.html"
+    }
+  ],
+  "Lok Kalyan Marg": [
+    {
+      "name": "National Rose Garden",
+      "source": "https://www.delhitourism.gov.in/dt/explore_the_city/national_rose_garden.html"
+    }
+  ],
+  "Jhandewalan": [
+    {
+      "name": "Bhuli Bhatiyari ka Mahal",
+      "source": "https://archaeology.delhi.gov.in/archaeology/bhuli-bhatiyari-ka-mahal"
+    }
+  ],
+  "R.K. Ashram Marg": [
+    {
+      "name": "Talkatora Garden",
+      "source": "https://archaeology.delhi.gov.in/archaeology/embankment-talkatora-garden"
+    }
+  ],
+  "Patel Chowk": [
+    {
+      "name": "Talkatora Garden",
+      "source": "https://archaeology.delhi.gov.in/archaeology/embankment-talkatora-garden"
+    }
+  ],
+  "Delhi Gate": [
+    {
+      "name": "Turkman Gate",
+      "source": "https://archaeology.delhi.gov.in/archaeology/turkman-gate"
+    }
+  ],
+  "New Delhi": [
+    {
+      "name": "Turkman Gate",
+      "source": "https://archaeology.delhi.gov.in/archaeology/turkman-gate"
+    }
+  ],
+  "Dhaula Kuan": [
+    {
+      "name": "Malcha Mahal",
+      "source": "https://archaeology.delhi.gov.in/archaeology/malcha-mahal"
+    }
+  ],
+  "Greater Kailash": [
+    {
+      "name": "Greater Kailash I Market",
+      "source": "https://delhitourism.gov.in/dt/delhi_delicacies/greater_kailash_1.html"
+    }
+  ],
+  "Subhash Nagar": [
+    {
+      "name": "Pacific Mall",
+      "source": "https://delhitourism.gov.in/dt/delhi_delicacies/pacific_mall.html"
+    }
+  ]
+};
+
+</script>
   <script>
     // =========================================================================
     // 1. CORRIDOR METADATA & COMPLETE STATION LISTS (OPERATIONAL + UPCOMING)
@@ -954,9 +1387,15 @@
         }
       });
     }
+    // The two approaches to Nabi Karim occupy separate positions on the schematic.
+    const nabiKarimNorthSouth = { x: 1220, y: 1094 };
+    function trackCoord(station, before, after) {
+      if (station === 'Nabi Karim' && [before, after].some(n => n === 'Sadar Bazar Metro Station' || n === 'R.K. Ashram Marg')) return nabiKarimNorthSouth;
+      return STATION_COORDS[station];
+    }
     function pathPointsBetween(a, b) {
       const s = PAIR_SAMPLES[`${a}|${b}`];
-      return s || [STATION_COORDS[b]];
+      return s || [trackCoord(b, a)];
     }
     function buildSchematicCoordinates() {
       Object.keys(STATION_COORDS).forEach(k => delete STATION_COORDS[k]);
@@ -1054,8 +1493,9 @@
       setPoly(['Inderlok', 'Daya Basti'], [[980, 840], [980, 910]]);
       setPoly(['Daya Basti', 'Sarai Rohilla', 'Ajmal Khan Park'], [[980, 910], [1100, 1060]]);
       setPoly(['Ajmal Khan Park', 'Jhandewalan Mandir', 'Nabi Karim'], [[1100, 1060], [1220, 1060]]);
+      STATION_COORDS['Nabi Karim'] = { x: 1256, y: 1082 };
       setPoly(['Nabi Karim', 'New Delhi', 'Delhi Gate'], [[1220, 1060], [1320, 1060], [1520, 1060]]);
-      setPoly(['Delhi Gate', 'Delhi Sachivalaya-IG Stadium', 'Indraprastha'], [[1520, 1060], [1640, 1060], [1640, 1140], [1640, 1220]]);
+      STATION_COORDS['Delhi Sachivalaya-IG Stadium'] = { x: 1570, y: 1092 };
       setPoly(['Kalindi Kunj', 'Madanpur Khadar', 'Sarita Vihar Depot', 'Tughlakabad Station', 'Tughlakabad Railway Colony', 'Anandmayee Marg Jn.', 'Sangam Vihar-Tigri', 'Khanpur', 'Ambedkar Nagar', 'Saket G Block', 'Neb Sarai', 'IGNOU', 'Chhatarpur Mandir', 'Chhatarpur', 'Kishangarh', 'Vasant Kunj', 'Mahipalpur', 'Delhi Aerocity', 'Terminal 1-IGI Airport'], [[2140, 1900], [1880, 2100], [1460, 2080], [1240, 2140], [780, 1800], [720, 1700]]);
       setPoly(['Lajpat Nagar', 'Andrews Ganj', 'Greater Kailash-1', 'Chirag Delhi', 'Pushpa Bhawan', 'Saket District Centre', 'Pushp Vihar', 'Saket G Block'], [[1580, 1620], [1460, 2080]]);
       setPoly(['Rithala', 'Rohini Sector-25', 'Rohini Sector-26', 'Rohini Sector-31', 'Rohini Sector-32', 'Rohini Sector-36', 'Barwala', 'Rohini Sector-35', 'Rohini Sector-34', 'Bawana Ind. Area-1 Sector-3, 4', 'Bawana Ind. Area-1 Sector-1, 2', 'Bawana JJ Colony', 'Sanoth', 'New Sanoth', 'Depot Station Narela', 'Bhorgarh Village', 'Anaj Mandi Narela', 'Narela DDA Sports Complex', 'Narela', 'Narela Sector-5', 'Kundli', 'Nathupur'], [[520, 520], [320, 320], [520, 140], [780, 80]]);
@@ -1636,8 +2076,11 @@
         if (!isSegmentVisible(rawLid)) return;
         const lid = getCanonicalLineId(rawLid);
         const meta = LINE_META[lid];
-        const pts = CORRIDOR_STATIONS[rawLid].map(st => STATION_COORDS[st]).filter(Boolean);
+        const pts = CORRIDOR_STATIONS[rawLid].map((st, i, list) => trackCoord(st, list[i - 1], list[i + 1])).filter(Boolean);
         if (pts.length < 2) return;
+        if (rawLid === 'up_magenta_inderlok') {
+          pts.splice(CORRIDOR_STATIONS[rawLid].indexOf('Nabi Karim'), 0, nabiKarimNorthSouth);
+        }
         const renderPts = rawLid === 'meerut' ? pts.map((p, idx) => meerutShift(p, idx)) : pts;
         let d = buildSmoothCornerPath(renderPts, rawLid === 'meerut' ? 58 : 56);
         if (CUSTOM_CURVES[rawLid]) d = CUSTOM_CURVES[rawLid];
@@ -1663,7 +2106,7 @@
       // 1C. Route overlay
       if (routeOverlay) {
         const stepPath = (stp) => {
-          const a = STATION_COORDS[stp.from];
+          const a = trackCoord(stp.from, stp.to);
           if (!a || !STATION_COORDS[stp.to]) return null;
           return `M ${a.x} ${a.y}` + pathPointsBetween(stp.from, stp.to).map(p => ` L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
         };
@@ -2043,6 +2486,43 @@
       });
       return out;
     }
+    // Traverse incoming edges so the suggested stop is reachable on one-way services too.
+    function indexSightseeingStops(includeUpcoming) {
+      const incoming = new Map();
+      const graph = buildRoutingGraph(includeUpcoming);
+      for (const [from, edges] of Object.entries(graph)) {
+        for (const {to} of edges) {
+          if (!incoming.has(to)) incoming.set(to, []);
+          incoming.get(to).push(from);
+        }
+      }
+      const queue = Object.keys(TOURIST_PLACES).filter(st => graph[st]);
+      const stops = new Map(queue.map(st => [st, st]));
+      for (let i = 0; i < queue.length; i++) {
+        for (const from of incoming.get(queue[i]) || []) {
+          if (stops.has(from)) continue;
+          stops.set(from, stops.get(queue[i]));
+          queue.push(from);
+        }
+      }
+      return stops;
+    }
+    let sightseeingStops, futureSightseeingStops;
+    function sightseeingHtml(station) {
+      sightseeingStops ||= indexSightseeingStops(false);
+      const planned = !sightseeingStops.has(station);
+      if (planned) futureSightseeingStops ||= indexSightseeingStops(true);
+      const stop = (planned ? futureSightseeingStops : sightseeingStops).get(station);
+      const local = stop === station;
+      const links = (TOURIST_PLACES[stop] || []).map(({name, source}) =>
+        `<a class="underline text-sky-700" href="${escHtml(source)}" target="_blank" rel="noopener noreferrer">${escHtml(name)}</a>`).join(' · ');
+      const maps = 'https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent('Tourist attractions near ' + station + (planned ? ' Delhi NCR' : ' station, Delhi NCR'));
+      const trip = stop && !local ? `<div class="mt-1">${planned ? 'Proposed journey to' : 'Alight at'} <strong>${escHtml(stop)}</strong> for ${links}.</div>
+        <button data-act="sightseeing-route" data-from="${escHtml(station)}" data-to="${escHtml(stop)}" class="mt-1 font-bold text-sky-700 underline">${planned ? 'Preview proposed route' : 'Plan this trip'}</button>` : links;
+      return `<section class="mt-2.5 p-2 rounded-lg bg-slate-50 text-[11px] text-slate-700"><h4 class="font-bold text-slate-900">${local ? 'Places to visit from this station' : 'Sightseeing by rail'}</h4>
+        ${trip}<div class="mt-1"><a class="underline" target="_blank" rel="noopener noreferrer" href="${maps}">Explore attractions around ${escHtml(station)} on Maps ↗</a></div></section>`;
+    }
     function buildInspectorHtml(stName, inCard) {
       const lines = STATION_LINES[stName] || [];
       const skywalks = SKYWALK_LINKS.filter(sw => sw.from === stName || sw.to === stName);
@@ -2071,6 +2551,7 @@
           ${inCard ? `<button data-act="close-card" aria-label="Close" class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-sm font-bold">✕</button>` : ''}
         </div>
         <div class="flex flex-wrap gap-1 mt-2">${badges}</div>
+        ${sightseeingHtml(stName)}
         <button class="metro-control mt-2" data-bookmark="${stAttr}" aria-pressed="${bookmarks.has(stName)}">${bookmarks.has(stName) ? '★ Saved station' : '☆ Save station'}</button>
         ${skywalkHtml ? `<div class="mt-2">${skywalkHtml}</div>` : ''}
         ${nbHtml ? `<div class="mt-2.5 space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Adjacent stations</div>${nbHtml}</div>` : ''}
@@ -2334,7 +2815,7 @@
       const n = simState.stations.length;
       if (n < 2) return;
       const pts = simState.stations.map((st, idx) => {
-        const base = STATION_COORDS[st] || { x: 1000, y: 1000 };
+        const base = trackCoord(st, simState.stations[idx - 1], simState.stations[idx + 1]) || { x: 1000, y: 1000 };
         return simState.lineId === 'meerut' ? meerutShift(base, idx) : base;
       });
       const exactPos = simState.progress * (n - 1);
@@ -2716,6 +3197,276 @@
       if (!best) return leg.stops[leg.stops.length - 1];
       return best.forward ? best.list[best.list.length - 1] : best.list[0];
     }
+    const boardingPlatforms = {
+      "Inderlok": {"source": "https://delhimetrorail.com/line/LN5", "lines": {"green": {}, "red": {}}},
+      "Satguru Ram Singh Marg": {"source": "https://delhimetrorail.com/line/LN5", "lines": {"green": {}}},
+      "AIIMS": {"source": "https://delhimetrorail.com/station/AIIMS", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Adarsh Nagar": {"source": "https://delhimetrorail.com/station/AHNR", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Airport (T-3)": {"source": "https://delhimetrorail.com/station/APOT", "lines": {"orange": {"New Delhi": "3", "Yashobhoomi Dwarka Sector-25": "2"}}},
+      "Akshardham": {"source": "https://delhimetrorail.com/station/ASDM", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Anand Vihar ISBT": {"source": "https://delhimetrorail.com/station/AVIT", "lines": {"pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3"}, "blue": {"Dwarka Sector-21": "2", "Vaishali": "1"}}},
+      "Arjan Garh": {"source": "https://delhimetrorail.com/station/AJG", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Arthala": {"source": "https://delhimetrorail.com/station/ATHA", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Ashok Park Main": {"source": "https://delhimetrorail.com/station/APMN", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Ashram": {"source": "https://delhimetrorail.com/station/AHRM", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Azadpur": {"source": "https://delhimetrorail.com/station/AZU", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}, "pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3", "Maujpur-Babarpur": "3"}}},
+      "Badarpur Border": {"source": "https://delhimetrorail.com/station/BAPB", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Badkal Mor": {"source": "https://delhimetrorail.com/station/BKMR", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Bahadurgarh City": {"source": "https://delhimetrorail.com/station/BUSS", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Barakhamba Road": {"source": "https://delhimetrorail.com/station/BRKR", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Bata Chowk": {"source": "https://delhimetrorail.com/station/BACH", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Begumpul": {"source": "https://namobharat.ncrtc.in/web/station-facilities?stationId=20", "lines": {"rrts": {"Modipuram": "1", "Sarai Kale Khan - Nizamuddin": "2"}, "meerut": {"Modipuram Depot": "1", "Meerut South": "2"}}},
+      "Belvedere Towers": {"source": "https://delhimetrorail.com/station/BEL", "lines": {"rapid": {"Sector 55-56": "1"}}},
+      "Bhajanpura": {"source": "https://delhimetrorail.com/station/BJPU", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "Bhalswa": {"source": "https://delhimetrorail.com/station/BLSW", "lines": {"magenta": {"Deepali Chowk": "1", "Majlis Park": "2"}}},
+      "Bhikaji Cama Place": {"source": "https://delhimetrorail.com/station/BKCP", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Botanical Garden": {"source": "https://delhimetrorail.com/station/BCGN", "lines": {"blue": {"Noida Electronic City": "1", "Dwarka Sector-21": "2"}, "magenta": {"Janakpuri West": "4", "Krishna Park Extension": "4"}}},
+      "Brig. Hoshiar Singh": {"source": "https://delhimetrorail.com/station/CIPK", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2"}}},
+      "Burari": {"source": "https://delhimetrorail.com/station/BURI", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "Central Secretariat": {"source": "https://delhimetrorail.com/station/CTST", "lines": {"violet": {"Kashmere Gate": "4", "Raja Nahar Singh (Ballabhgarh)": "3"}, "yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Chandni Chowk": {"source": "https://delhimetrorail.com/station/CHK", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Chawri Bazar": {"source": "https://delhimetrorail.com/station/CWBR", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Chhatarpur": {"source": "https://delhimetrorail.com/station/CHTP", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Chirag Delhi": {"source": "https://delhimetrorail.com/station/CDLI", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Civil Lines": {"source": "https://delhimetrorail.com/station/CL", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Cyber City": {"source": "https://delhimetrorail.com/station/GAT", "lines": {"rapid": {"Sector 55-56": "1"}}},
+      "Dabri Mor - Janakpuri South": {"source": "https://delhimetrorail.com/station/DBMR", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Dashrathpuri": {"source": "https://delhimetrorail.com/station/DSHP", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Deepali Chowk": {"source": "https://delhimetrorail.com/station/DPCK", "lines": {"magenta": {"Majlis Park": "1"}}},
+      "Delhi Aerocity": {"source": "https://delhimetrorail.com/station/DACY", "lines": {"orange": {"New Delhi": "2", "Yashobhoomi Dwarka Sector-25": "1"}}},
+      "Delhi Cantt.": {"source": "https://delhimetrorail.com/station/DLIC", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Delhi Gate": {"source": "https://delhimetrorail.com/station/DLIG", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Dhansa Bus Stand": {"source": "https://delhimetrorail.com/station/DNBT", "lines": {"grey": {"Dwarka": "2"}}},
+      "Dhaula Kuan": {"source": "https://delhimetrorail.com/station/DKV", "lines": {"orange": {"New Delhi": "2", "Yashobhoomi Dwarka Sector-25": "1"}}},
+      "Dilli Haat - INA": {"source": "https://delhimetrorail.com/station/INA", "lines": {"pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Maujpur-Babarpur": "3", "Shiv Vihar": "3"}, "yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Dilshad Garden": {"source": "https://delhimetrorail.com/station/DSG", "lines": {"red": {"Shaheed Sthal (New Bus Adda)": "2", "Rithala": "1"}}},
+      "Durgabai Deshmukh South Campus": {"source": "https://delhimetrorail.com/station/DDSC", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Maujpur-Babarpur": "1", "Shiv Vihar": "1"}}},
+      "Dwarka": {"source": "https://delhimetrorail.com/station/DW", "lines": {"blue": {"Dwarka Sector-21": "2", "Vaishali": "1 or 3", "Noida Electronic City": "1 or 3"}, "grey": {"Dhansa Bus Stand": "5"}}},
+      "Dwarka Mor": {"source": "https://delhimetrorail.com/station/DM", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-10": {"source": "https://delhimetrorail.com/station/DST", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-11": {"source": "https://delhimetrorail.com/station/DSE", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-12": {"source": "https://delhimetrorail.com/station/DSW", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-13": {"source": "https://delhimetrorail.com/station/DSTN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-14": {"source": "https://delhimetrorail.com/station/DSFN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-21": {"source": "https://delhimetrorail.com/station/DSTO", "lines": {"blue": {"Noida Electronic City": "1 or 2", "Vaishali": "1 or 2"}, "orange": {"New Delhi": "3 or 4", "Yashobhoomi Dwarka Sector-25": "2"}}},
+      "Dwarka Sector-8": {"source": "https://delhimetrorail.com/station/DSET", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Dwarka Sector-9": {"source": "https://delhimetrorail.com/station/DSN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "ESI-Basaidarapur": {"source": "https://delhimetrorail.com/station/ESIH", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "East Azad Nagar": {"source": "https://delhimetrorail.com/station/EANR", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "East Vinod Nagar-Mayur Vihar II": {"source": "https://delhimetrorail.com/station/VENT", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Escorts Mujesar": {"source": "https://delhimetrorail.com/station/ECMJ", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Ghevra Metro Station": {"source": "https://delhimetrorail.com/station/GHEM", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Ghitorni": {"source": "https://delhimetrorail.com/station/GTNI", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Gokulpuri": {"source": "https://delhimetrorail.com/station/GKPR", "lines": {"pink": {"Majlis Park": "2", "Shiv Vihar": "1"}}},
+      "Golf Course": {"source": "https://delhimetrorail.com/station/GEC", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Govind Puri": {"source": "https://delhimetrorail.com/station/GDPI", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Greater Kailash": {"source": "https://delhimetrorail.com/station/GKEI", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Green Park": {"source": "https://delhimetrorail.com/station/GNPK", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Guru Dronacharya": {"source": "https://delhimetrorail.com/station/GE", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Guru Tegh Bahadur Nagar": {"source": "https://delhimetrorail.com/station/GTBR", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Haiderpur Badli Mor": {"source": "https://delhimetrorail.com/station/BIMR", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}, "magenta": {"Deepali Chowk": "3", "Majlis Park": "4"}}},
+      "Harkesh Nagar Okhla": {"source": "https://delhimetrorail.com/station/HNOK", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Hauz Khas": {"source": "https://delhimetrorail.com/station/HKS", "lines": {"magenta": {"Janakpuri West": "4", "Krishna Park Extension": "4", "Botanical Garden": "3"}, "yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Hindon River": {"source": "https://delhimetrorail.com/station/HDNR", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "I.P. Extension": {"source": "https://delhimetrorail.com/station/IPE", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "IFFCO Chowk": {"source": "https://delhimetrorail.com/station/IFOC", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "IIT": {"source": "https://delhimetrorail.com/station/IIT", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "ITO": {"source": "https://delhimetrorail.com/station/ITO", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Indraprastha": {"source": "https://delhimetrorail.com/station/IDPT", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "JLN Stadium": {"source": "https://delhimetrorail.com/station/JLNS", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Jafrabad": {"source": "https://delhimetrorail.com/station/JFRB", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Jagatpur Gaon": {"source": "https://delhimetrorail.com/station/JPVE", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "Jahangirpuri": {"source": "https://delhimetrorail.com/station/JGPI", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Jama Masjid": {"source": "https://delhimetrorail.com/station/JAMD", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Jamia Millia Islamia": {"source": "https://delhimetrorail.com/station/JANR", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Janakpuri East": {"source": "https://delhimetrorail.com/station/JPE", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Janakpuri West": {"source": "https://delhimetrorail.com/station/JPW", "lines": {"magenta": {"Botanical Garden": "4", "Krishna Park Extension": "3"}, "blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Jangpura": {"source": "https://delhimetrorail.com/station/JGPA", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Janpath": {"source": "https://delhimetrorail.com/station/JNPH", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Jasola Apollo": {"source": "https://delhimetrorail.com/station/JLA", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Jasola Vihar Shaheen Bagh": {"source": "https://delhimetrorail.com/station/JLA8", "lines": {"magenta": {"Botanical Garden": "1 or 3", "Janakpuri West": "2 or 3", "Krishna Park Extension": "2"}}},
+      "Jhandewalan": {"source": "https://delhimetrorail.com/station/JW", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Jharoda Majra": {"source": "https://delhimetrorail.com/station/JRMR", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "Jhilmil": {"source": "https://delhimetrorail.com/station/JLML", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Johri Enclave": {"source": "https://delhimetrorail.com/station/JIEE", "lines": {"pink": {"Majlis Park": "2", "Shiv Vihar": "1"}}},
+      "Jor Bagh": {"source": "https://delhimetrorail.com/station/JB", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Kailash Colony": {"source": "https://delhimetrorail.com/station/KHCY", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Kalindi Kunj": {"source": "https://delhimetrorail.com/station/KIKJ", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Kalkaji Mandir": {"source": "https://delhimetrorail.com/station/KJMD", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}, "magenta": {"Botanical Garden": "3", "Janakpuri West": "4", "Krishna Park Extension": "4"}}},
+      "Kanhaiya Nagar": {"source": "https://delhimetrorail.com/station/KN", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Karkarduma": {"source": "https://delhimetrorail.com/station/KKDA", "lines": {"blue": {"Yamuna Bank": "2", "Vaishali": "1"}, "pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3"}}},
+      "Karkarduma Court": {"source": "https://delhimetrorail.com/station/KKDC", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Karol Bagh": {"source": "https://delhimetrorail.com/station/KB", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Kashmere Gate": {"source": "https://delhimetrorail.com/station/KG", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}, "red": {"Rithala": "3", "Shaheed Sthal (New Bus Adda)": "4"}, "violet": {"Raja Nahar Singh (Ballabhgarh)": "5"}}},
+      "Kaushambi": {"source": "https://delhimetrorail.com/station/KSHI", "lines": {"blue": {"Dwarka Sector-21": "2", "Vaishali": "1", "Yamuna Bank": "2"}}},
+      "Keshav Puram": {"source": "https://delhimetrorail.com/station/KP", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Khajuri Khas": {"source": "https://delhimetrorail.com/station/KJKS", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "Khan Market": {"source": "https://delhimetrorail.com/station/KM", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Kirti Nagar": {"source": "https://delhimetrorail.com/station/KNR", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}, "green": {"Brig. Hoshiar Singh": "3"}}},
+      "Kohat Enclave": {"source": "https://delhimetrorail.com/station/KE", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Krishna Nagar": {"source": "https://delhimetrorail.com/station/KHNA", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Krishna Park Extension": {"source": "https://delhimetrorail.com/station/KPEN", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "1"}}},
+      "Lajpat Nagar": {"source": "https://delhimetrorail.com/station/LJPN", "lines": {"pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3"}, "violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Lal Quila": {"source": "https://delhimetrorail.com/station/LLQA", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Laxmi Nagar": {"source": "https://delhimetrorail.com/station/LN", "lines": {"blue": {"Dwarka Sector-21": "2", "Vaishali": "1"}}},
+      "Lok Kalyan Marg": {"source": "https://delhimetrorail.com/station/LKM", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "M.G. Road": {"source": "https://delhimetrorail.com/station/MGRO", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Madhuban Chowk": {"source": "https://delhimetrorail.com/station/PTP", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}, "magenta": {"Deepali Chowk": "3", "Majlis Park": "4"}}},
+      "Madipur": {"source": "https://delhimetrorail.com/station/MAPR", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Maharaja Surajmal Stadium": {"source": "https://delhimetrorail.com/station/SMSM", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Majlis Park": {"source": "https://delhimetrorail.com/station/MKPR", "lines": {"pink": {"Yamuna Vihar": "2", "Maujpur-Babarpur": "1", "Shiv Vihar": "1"}, "magenta": {"Deepali Chowk": "3"}}},
+      "Major Mohit Sharma Rajendra Nagar": {"source": "https://delhimetrorail.com/station/RJNM", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Malviya Nagar": {"source": "https://delhimetrorail.com/station/MVNR", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Mandawali - West Vinod Nagar": {"source": "https://delhimetrorail.com/station/VNNR", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Mandi House": {"source": "https://delhimetrorail.com/station/MDHS", "lines": {"violet": {"Kashmere Gate": "4", "Raja Nahar Singh (Ballabhgarh)": "3"}, "blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Mansarovar Park": {"source": "https://delhimetrorail.com/station/MPK", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Maujpur-Babarpur": {"source": "https://delhimetrorail.com/station/MUPR", "lines": {"pink": {"Majlis Park": "2", "Shiv Vihar": "3"}}},
+      "Mayapuri": {"source": "https://delhimetrorail.com/station/MYPI", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Mayur Vihar Extension": {"source": "https://delhimetrorail.com/station/MVE", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Mayur Vihar Pocket-1": {"source": "https://delhimetrorail.com/station/MVPO", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Mayur Vihar-I": {"source": "https://delhimetrorail.com/station/MVP1", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}, "pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3"}}},
+      "Mewala Maharajpur": {"source": "https://delhimetrorail.com/station/MMJR", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Millennium City Centre Gurugram": {"source": "https://delhimetrorail.com/station/HCC", "lines": {"yellow": {"Samaypur Badli": "2"}}},
+      "Model Town": {"source": "https://delhimetrorail.com/station/MDTW", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Mohan Estate": {"source": "https://delhimetrorail.com/station/METE", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Mohan Nagar": {"source": "https://delhimetrorail.com/station/MNGM", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Moolchand": {"source": "https://delhimetrorail.com/station/MLCD", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Moti Nagar": {"source": "https://delhimetrorail.com/station/MN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Moulsari Avenue": {"source": "https://delhimetrorail.com/station/MAL", "lines": {"rapid": {"Sector 55-56": "1"}}},
+      "Mundka": {"source": "https://delhimetrorail.com/station/MUDK", "lines": {"green": {"Inderlok": "2 or 3", "Kirti Nagar": "2 or 3", "Brig. Hoshiar Singh": "1"}}},
+      "Mundka Industrial Area (MIA)": {"source": "https://delhimetrorail.com/station/MIAA", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Munirka": {"source": "https://delhimetrorail.com/station/MIRK", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "NHPC Chowk": {"source": "https://delhimetrorail.com/station/NHPC", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Najafgarh": {"source": "https://delhimetrorail.com/station/NFGH", "lines": {"grey": {"Dwarka": "2", "Dhansa Bus Stand": "1"}}},
+      "Nangli": {"source": "https://delhimetrorail.com/station/NNGI", "lines": {"grey": {"Dwarka": "2", "Dhansa Bus Stand": "1"}}},
+      "Nangloi": {"source": "https://delhimetrorail.com/station/NNOI", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Nangloi Railway Station": {"source": "https://delhimetrorail.com/station/NRSN", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Naraina Vihar": {"source": "https://delhimetrorail.com/station/NAVR", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Nawada": {"source": "https://delhimetrorail.com/station/NWD", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Neelam Chowk Ajronda": {"source": "https://delhimetrorail.com/station/NCAJ", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Nehru Enclave": {"source": "https://delhimetrorail.com/station/NUEE", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Nehru Place": {"source": "https://delhimetrorail.com/station/NP", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Netaji Subhash Place": {"source": "https://delhimetrorail.com/station/NSHP", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}, "pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3", "Maujpur-Babarpur": "3"}}},
+      "New Ashok Nagar": {"source": "https://delhimetrorail.com/station/NAGR", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "New Delhi": {"source": "https://delhimetrorail.com/station/NDI", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}, "orange": {"Yashobhoomi Dwarka Sector-25": "1 or 2 or 3 or 4"}}},
+      "Nirman Vihar": {"source": "https://delhimetrorail.com/station/NV", "lines": {"blue": {"Dwarka Sector-21": "2", "Vaishali": "1", "Yamuna Bank": "2"}}},
+      "Noida City Centre": {"source": "https://delhimetrorail.com/station/NCC", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Electronic City": {"source": "https://delhimetrorail.com/station/NECC", "lines": {"blue": {"Dwarka Sector-21": "2"}}},
+      "Noida Sector-15": {"source": "https://delhimetrorail.com/station/NSFT", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-16": {"source": "https://delhimetrorail.com/station/NSST", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-18": {"source": "https://delhimetrorail.com/station/NSET", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-34": {"source": "https://delhimetrorail.com/station/STFN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-52": {"source": "https://delhimetrorail.com/station/SFTN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-59": {"source": "https://delhimetrorail.com/station/SFNN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-61": {"source": "https://delhimetrorail.com/station/SSON", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "Noida Sector-62": {"source": "https://delhimetrorail.com/station/SSTN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1"}}},
+      "North Pitampura": {"source": "https://delhimetrorail.com/station/NPPR", "lines": {"magenta": {"Deepali Chowk": "1", "Majlis Park": "2"}}},
+      "Okhla Bird Sanctuary": {"source": "https://delhimetrorail.com/station/OKBS", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Okhla NSIC": {"source": "https://delhimetrorail.com/station/OKNS", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Okhla Vihar": {"source": "https://delhimetrorail.com/station/OVA", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Old Faridabad": {"source": "https://delhimetrorail.com/station/OFDB", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1 or 3"}}},
+      "Palam": {"source": "https://delhimetrorail.com/station/PALM", "lines": {"magenta": {"Janakpuri West": "2", "Krishna Park Extension": "2", "Botanical Garden": "1"}}},
+      "Panchsheel Park": {"source": "https://delhimetrorail.com/station/PSPK", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Pandit Shree Ram Sharma": {"source": "https://delhimetrorail.com/station/MIEE", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Paschim Vihar East": {"source": "https://delhimetrorail.com/station/PVE", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Paschim Vihar West": {"source": "https://delhimetrorail.com/station/PVW", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Patel Chowk": {"source": "https://delhimetrorail.com/station/PTCK", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Patel Nagar": {"source": "https://delhimetrorail.com/station/PN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Peeragarhi": {"source": "https://delhimetrorail.com/station/PAGI", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Phase-1": {"source": "https://delhimetrorail.com/station/PH1", "lines": {"rapid": {"Phase-3": "2", "Sector 55-56": "1"}}},
+      "Phase-2": {"source": "https://delhimetrorail.com/station/DL2", "lines": {"rapid": {"Phase-3": "2", "Sector 55-56": "1"}}},
+      "Phase-3": {"source": "https://delhimetrorail.com/station/DL3", "lines": {"rapid": {"Sector 55-56": "1"}}},
+      "Prashant Vihar": {"source": "https://delhimetrorail.com/station/PHVR", "lines": {"magenta": {"Deepali Chowk": "1", "Majlis Park": "2"}}},
+      "Pratap Nagar": {"source": "https://delhimetrorail.com/station/PRA", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Preet Vihar": {"source": "https://delhimetrorail.com/station/PTVR", "lines": {"blue": {"Dwarka Sector-21": "2", "Vaishali": "1"}}},
+      "Pulbangash": {"source": "https://delhimetrorail.com/station/PBGH", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Punjabi Bagh": {"source": "https://delhimetrorail.com/station/PBGA", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Punjabi Bagh West": {"source": "https://delhimetrorail.com/station/PBGW", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}, "green": {"Inderlok": "4", "Kirti Nagar": "4", "Brig. Hoshiar Singh": "3"}}},
+      "Qutab Minar": {"source": "https://delhimetrorail.com/station/QM", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "R.K. Ashram Marg": {"source": "https://delhimetrorail.com/station/RKAM", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "R.K. Puram": {"source": "https://delhimetrorail.com/station/RKPM", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Raj Bagh": {"source": "https://delhimetrorail.com/station/RJBH", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Raja Nahar Singh (Ballabhgarh)": {"source": "https://delhimetrorail.com/station/BVHM", "lines": {"violet": {"Kashmere Gate": "2"}}},
+      "Rajdhani Park": {"source": "https://delhimetrorail.com/station/RDPK", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Rajendra Place": {"source": "https://delhimetrorail.com/station/RP", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Rajiv Chowk": {"source": "https://delhimetrorail.com/station/RCK", "lines": {"blue": {"Dwarka Sector-21": "4", "Noida Electronic City": "3", "Vaishali": "3"}, "yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Rajouri Garden": {"source": "https://delhimetrorail.com/station/RG", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}, "pink": {"Majlis Park": "4", "Yamuna Vihar": "4", "Shiv Vihar": "3", "Maujpur-Babarpur": "3"}}},
+      "Ramesh Nagar": {"source": "https://delhimetrorail.com/station/RN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Rithala": {"source": "https://delhimetrorail.com/station/RI", "lines": {"red": {"Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Rohini East": {"source": "https://delhimetrorail.com/station/RHE", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Rohini Sector-18, 19": {"source": "https://delhimetrorail.com/station/RISE", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Rohini West": {"source": "https://delhimetrorail.com/station/RHW", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Sadar Bazar Cantonment": {"source": "https://delhimetrorail.com/station/SABR", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Saket": {"source": "https://delhimetrorail.com/station/SAKT", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Samaypur Badli": {"source": "https://delhimetrorail.com/station/SPBI", "lines": {"yellow": {"Millennium City Centre Gurugram": "1"}}},
+      "Sant Surdas (Sihi)": {"source": "https://delhimetrorail.com/station/NCBC", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Sarai": {"source": "https://delhimetrorail.com/station/SRAI", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Sarai Kale Khan - Nizamuddin": {"source": "https://delhimetrorail.com/station/NIZM", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Sarita Vihar": {"source": "https://delhimetrorail.com/station/STVR", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Sarojini Nagar": {"source": "https://delhimetrorail.com/station/SOJI", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Sector 55-56": {"source": "https://delhimetrorail.com/station/S55", "lines": {"rapid": {"Phase-3": "2"}}},
+      "Sector-28 Faridabad": {"source": "https://delhimetrorail.com/station/STTA", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Sector-42-43": {"source": "https://delhimetrorail.com/station/SUL", "lines": {"rapid": {"Phase-3": "2", "Sector 55-56": "1"}}},
+      "Sector-53-54": {"source": "https://delhimetrorail.com/station/S53", "lines": {"rapid": {"Phase-3": "2", "Sector 55-56": "1"}}},
+      "Sector-54 Chowk": {"source": "https://delhimetrorail.com/station/AIT", "lines": {"rapid": {"Phase-3": "2", "Sector 55-56": "1"}}},
+      "Seelampur": {"source": "https://delhimetrorail.com/station/SLAP", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Shadipur": {"source": "https://delhimetrorail.com/station/SP", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Shahdara": {"source": "https://delhimetrorail.com/station/SHD", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Shaheed Nagar": {"source": "https://delhimetrorail.com/station/SHDN", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Shaheed Sthal (New Bus Adda)": {"source": "https://delhimetrorail.com/station/NBAA", "lines": {"red": {"Rithala": "1"}}},
+      "Shakurpur": {"source": "https://delhimetrorail.com/station/SAKP", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Shalimar Bagh": {"source": "https://delhimetrorail.com/station/SMBG", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Shankar Vihar": {"source": "https://delhimetrorail.com/station/SKVR", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Shastri Nagar": {"source": "https://delhimetrorail.com/station/SHT", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Shastri Park": {"source": "https://delhimetrorail.com/station/SHPK", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Shiv Vihar": {"source": "https://delhimetrorail.com/station/SVVR", "lines": {"pink": {"Majlis Park": "2", "Maujpur-Babarpur": "2"}}},
+      "Shivaji Park": {"source": "https://delhimetrorail.com/station/SHVP", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Shivaji Stadium": {"source": "https://delhimetrorail.com/station/SJSU", "lines": {"orange": {"New Delhi": "2", "Yashobhoomi Dwarka Sector-25": "1"}}},
+      "Shyam Park": {"source": "https://delhimetrorail.com/station/SMPK", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Sikanderpur": {"source": "https://delhimetrorail.com/station/SKRP", "lines": {"rapid": {"Phase-3": "2", "Sector 55-56": "1"}, "yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Sir M. Vishweshwaraiah Moti Bagh": {"source": "https://delhimetrorail.com/station/SVMB", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Sonia Vihar": {"source": "https://delhimetrorail.com/station/SNVH", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "Soorghat": {"source": "https://delhimetrorail.com/station/SOOG", "lines": {"pink": {"Majlis Park": "1", "Yamuna Vihar": "1", "Maujpur-Babarpur": "2"}}},
+      "South Extension": {"source": "https://delhimetrorail.com/station/SOEN", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Subhash Nagar": {"source": "https://delhimetrorail.com/station/SN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Sukhdev Vihar": {"source": "https://delhimetrorail.com/station/IWNR", "lines": {"magenta": {"Botanical Garden": "2", "Janakpuri West": "1", "Krishna Park Extension": "1"}}},
+      "Sultanpur": {"source": "https://delhimetrorail.com/station/SLTP", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Supreme Court": {"source": "https://delhimetrorail.com/station/PTMD", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Tagore Garden": {"source": "https://delhimetrorail.com/station/TG", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Terminal 1-IGI Airport": {"source": "https://delhimetrorail.com/station/IGDA", "lines": {"magenta": {"Janakpuri West": "2", "Krishna Park Extension": "2", "Botanical Garden": "1"}}},
+      "Tikri Border": {"source": "https://delhimetrorail.com/station/TKBR", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Tikri Kalan": {"source": "https://delhimetrorail.com/station/TKLM", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Tilak Nagar": {"source": "https://delhimetrorail.com/station/TN", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Tis Hazari": {"source": "https://delhimetrorail.com/station/TZI", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}}},
+      "Trilokpuri-Sanjay Lake": {"source": "https://delhimetrorail.com/station/TKPR", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Tughlakabad Station": {"source": "https://delhimetrorail.com/station/TKDS", "lines": {"violet": {"Kashmere Gate": "2", "Raja Nahar Singh (Ballabhgarh)": "1"}}},
+      "Udyog Bhawan": {"source": "https://delhimetrorail.com/station/UDB", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Udyog Nagar": {"source": "https://delhimetrorail.com/station/UNRG", "lines": {"green": {"Inderlok": "2", "Kirti Nagar": "2", "Brig. Hoshiar Singh": "1"}}},
+      "Uttam Nagar East": {"source": "https://delhimetrorail.com/station/UNE", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Uttam Nagar West": {"source": "https://delhimetrorail.com/station/UNW", "lines": {"blue": {"Dwarka Sector-21": "2", "Noida Electronic City": "1", "Vaishali": "1"}}},
+      "Vaishali": {"source": "https://delhimetrorail.com/station/VASI", "lines": {"blue": {"Dwarka Sector-21": "2", "Yamuna Bank": "2"}}},
+      "Vasant Vihar": {"source": "https://delhimetrorail.com/station/VTVR", "lines": {"magenta": {"Botanical Garden": "1", "Janakpuri West": "2", "Krishna Park Extension": "2"}}},
+      "Vidhan Sabha": {"source": "https://delhimetrorail.com/station/VS", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Vinobapuri": {"source": "https://delhimetrorail.com/station/VNPR", "lines": {"pink": {"Majlis Park": "2", "Yamuna Vihar": "2", "Shiv Vihar": "1", "Maujpur-Babarpur": "1"}}},
+      "Vishwavidyalaya": {"source": "https://delhimetrorail.com/station/VW", "lines": {"yellow": {"Samaypur Badli": "2", "Millennium City Centre Gurugram": "1"}}},
+      "Welcome": {"source": "https://delhimetrorail.com/station/WC", "lines": {"red": {"Rithala": "1", "Shaheed Sthal (New Bus Adda)": "2"}, "pink": {"Majlis Park": "3", "Yamuna Vihar": "3"}}},
+      "Yamuna Bank": {"source": "https://delhimetrorail.com/station/YB", "lines": {"blue": {"Dwarka Sector-21": "2 or 4", "Vaishali": "3", "Noida Electronic City": "1"}}},
+      "Yamuna Vihar": {"source": "https://delhimetrorail.com/station/YMVR", "lines": {"pink": {"Majlis Park": "1", "Maujpur-Babarpur": "2"}}},
+      "Yashobhoomi Dwarka Sector-25": {"source": "https://delhimetrorail.com/station/IICC", "lines": {"orange": {"New Delhi": "1"}}}
+    };
+    function boardingInfo(leg, towards) {
+      const station = boardingPlatforms[leg.from];
+      const line = leg.lineId === 'blue_branch' ? 'blue' : leg.lineId;
+      const operator = LINE_META[leg.lineId].operator;
+      const number = station?.lines[line]?.[towards];
+      const label = number ? 'Platform ' + number : 'Platform number unverified';
+      const hint = number?.includes(' or ') ? 'The operator lists multiple platforms. Check the departure board for the next train towards ' + towards + '.' :
+        number ? 'Check the train display for ' + towards + '.' :
+        'Check the departure display at ' + leg.from + ' for the platform.';
+      const operatorUrl = operator === 'NMRC' ? 'https://www.nmrcnoida.com/Passenger-Information/Metro-Rail/Train-Timings'
+        : operator === 'NCRTC' ? 'https://namobharat.ncrtc.in/' : 'https://delhimetrorail.com/';
+      return { label, hint, source: station?.lines[line] ? station.source : operatorUrl, operator };
+    }
     function calculateRoute(userInitiated = false) {
       const panel = $('route-results-panel');
       if (!panel) return;
@@ -2785,6 +3536,7 @@
               </div>
             </div>` : '';
         const towards = leg.towards || getLegTowards(leg, lastRoute.includeUpcoming);
+        const boarding = boardingInfo(leg, towards);
         const nStops = leg.stops.length - 1;
         const rows = leg.stops.map((st, k) => {
           const isFirst = k === 0, isLast = k === leg.stops.length - 1;
@@ -2810,6 +3562,8 @@
                   <span class="text-slate-500">↓</span><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${m.color}"></span><span>${escHtml(m.shortName)}</span>
                 </button>
                 ${towards ? `<div class="text-[11.5px] sm:text-[12.5px] font-semibold text-red-600 leading-snug">Towards ${escHtml(towards)}</div>` : ''}
+                <div class="text-xs font-bold text-slate-900">${escHtml(boarding.label)}</div>
+                <div class="text-[11px] text-slate-600">${escHtml(boarding.hint)} <a class="underline" target="_blank" rel="noopener" href="${boarding.source}">${escHtml(boarding.operator)} information</a></div>
                 <div class="text-[11px] text-slate-500 leading-snug">${nStops} stop${nStops === 1 ? '' : 's'} • ${leg.km.toFixed(1)} km${leg.fare ? ` • ₹${leg.fare}` : ''}</div>
               </div>
               <span class="absolute top-[17px] right-0 w-4 h-px bg-slate-400"></span>
@@ -2866,7 +3620,12 @@
           if (leg.isSkywalk) instruction = 'Walk to ' + leg.to + '.';
           else {
             const action = index > offset ? 'Continue on' : index === 0 || steps[index - 1].isSkywalk ? 'Board' : 'Change trains to';
-            instruction = action + ' ' + LINE_META[leg.lineId].shortName + ' towards ' + (leg.towards || leg.to) + '.';
+            const towards = leg.towards || getLegTowards(leg, lastRoute.includeUpcoming) || leg.to;
+            instruction = action + ' ' + LINE_META[leg.lineId].shortName + ' towards ' + towards + '.';
+            if (index === offset) {
+              const boarding = boardingInfo(leg, towards);
+              instruction += ' ' + boarding.label + '. ' + boarding.hint;
+            }
           }
           break;
         }
@@ -3224,7 +3983,7 @@
       const filtered = ALL_STATIONS.filter(st => {
         const lines = STATION_LINES[st] || [];
         if (lineSel && !lines.includes(lineSel)) return false;
-        if (q && !st.toLowerCase().includes(q) && !normName(st).includes(qn) && !lines.some(l => LINE_META[l]?.name.toLowerCase().includes(q))) return false;
+        if (q && !st.toLowerCase().includes(q) && !normName(st).includes(qn) && !lines.some(l => LINE_META[l]?.name.toLowerCase().includes(q)) && !(TOURIST_PLACES[st] || []).some(p => normName(p.name).includes(qn))) return false;
         if (currentDirFilter === 'interchange') return lines.length > 1;
         if (currentDirFilter === 'airport') return st.toLowerCase().includes('airport') || st.toLowerCase().includes('aerocity');
         if (currentDirFilter === 'upcoming') return lines.every(l => LINE_META[l]?.status === 'upcoming');
@@ -3247,6 +4006,7 @@
             <div>
               <div class="flex items-start justify-between gap-2"><div class="text-xs font-extrabold text-slate-900">${q ? highlightMatch(st, q) : escHtml(st)}</div>${lines.length > 1 ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">HUB</span>' : ''}</div>
               <div class="flex flex-wrap gap-1 mt-1.5">${badges}</div>
+              ${sightseeingHtml(st)}
             </div>
             <div class="grid grid-cols-3 gap-1">
               <button data-act="locate" data-station="${sAttr}" class="py-1.5 rounded-lg bg-red-50 text-red-700 text-[10.5px] font-bold hover:bg-red-100">Map</button>
@@ -3277,6 +4037,13 @@
         case 'locate': switchTab('map'); requestAnimationFrame(() => focusStation(st)); break;
         case 'close-card': closeStationCard(); break;
         case 'line': switchTab('map'); filterMapLine(el.dataset.line, true); break;
+        case 'sightseeing-route':
+          switchTab('planner');
+          $('route-include-upcoming').checked = !buildRoutingGraph(false)[el.dataset.from];
+          $('route-origin').value = el.dataset.from;
+          $('route-dest').value = el.dataset.to;
+          calculateRoute(true);
+          break;
         case 'route-chip':
           $('route-origin').value = el.dataset.from;
           $('route-dest').value = el.dataset.to;
