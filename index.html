@@ -375,6 +375,93 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
       event.preventDefault();
     }, { capture: true, passive: false });
   </script>
+<style>
+    .corridor-schedule { border: 1px solid #d9e5e8; border-radius: 14px; padding: .8rem; color: #132b35; }
+    .corridor-schedule summary { cursor: pointer; font-weight: 750; }
+    .corridor-schedule-note { margin-block: .65rem; font-size: .85rem; }
+    .corridor-schedule-scroll { overflow-x: auto; border: 1px solid #d9e5e8; border-radius: 9px; }
+    .corridor-schedule-scroll table { width: 100%; min-width: 55rem; border-collapse: collapse; font-size: .82rem; }
+    .corridor-schedule-scroll :is(th,td) { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid #d9e5e8; }
+    .corridor-schedule-scroll thead { background: #eaf5f3; }
+    .corridor-schedule-scroll td:nth-child(n+4) { white-space: nowrap; }
+    .corridor-schedule-scroll tbody tr:nth-child(even) { background: #f7fafb; }
+    .corridor-service-notice { margin-top: .8rem; padding: .75rem; border-inline-start: 3px solid #b45309; background: #fffbeb; color: #713f12; font-size: .85rem; }
+    .corridor-service-notice p + p { margin-top: .5rem; }
+  </style>
+
+<style>
+  :where(button, a, input, select, summary):focus-visible {
+    outline: 2px solid #087b70;
+    outline-offset: 2px;
+  }
+  .journey-header :where(button, a):focus-visible,
+  .mobile-nav button:focus-visible { outline-color: #b0eee3; outline-offset: -3px; }
+  .journey-header .tab-btn { min-height: 44px; }
+  .map-toolbar-actions > div:first-child { flex: 1 1 15rem; min-width: 0; }
+  #map-station-search { width: 100%; min-height: 44px; font-size: 1rem; }
+  #line-filter-pills { scrollbar-width: thin; padding-block: .3rem .45rem; }
+  #line-filter-pills::-webkit-scrollbar { display: block; height: 5px; }
+  #line-filter-pills::-webkit-scrollbar-thumb { background: #b7c8d3; border-radius: 999px; }
+  #zoom-stack button { width: 44px; height: 44px; }
+  #map-station-card { max-height: 65%; overscroll-behavior-y: contain; }
+  .map-gesture-hint { color: #475569; font-size: .8125rem; margin: 0; }
+  .map-gesture-hint .touch-hint, #map-touch-toggle { display: none; }
+  @media (any-pointer: coarse) {
+    #map-touch-toggle { display: inline-flex; align-items: center; min-height: 44px; }
+    #map-touch-toggle[aria-pressed="true"] { background: #daf2ed; color: #06443d; }
+    #map-canvas-col:not(.map-expanded):not(.map-touch-active) #dmrc-svg { touch-action: pan-y; }
+  }
+  .station-field > button { width: 44px; height: 44px; right: 2px; }
+  .station-field input { padding-right: 3rem; }
+  #tab-planner :is(.planner-submit,#swap-btn,.journey-actions button),
+  .ac-item { min-height: 44px; }
+  .ac-list .ac-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+  }
+  .ac-station-name { overflow-wrap: anywhere; line-height: 1.35; }
+  #tab-planner .planner-options summary {
+    display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+  }
+  .planner-options summary::after {
+    content: ''; width: .5rem; height: .5rem; margin-right: .25rem;
+    border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg);
+  }
+  .planner-options[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  @media (pointer: coarse) {
+    .map-gesture-hint .mouse-hint { display: none; }
+    .map-gesture-hint .touch-hint { display: inline; }
+    #line-filter-pills button, .desk-map-toolbar .layer-btn,
+    .desk-map-toolbar .metro-control, .desk-map-toolbar #btn-toggle-labels { min-height: 44px; }
+    #tab-planner select, #dir-search-input { font-size: 1rem; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .journey-header > div { flex-wrap: wrap; gap: .5rem; }
+    .journey-header > div > div:last-child { flex: 1 0 100%; }
+    .journey-header nav { max-width: none; width: 100%; }
+    .journey-header .tab-btn { flex: 1; }
+    #route-results-panel { scroll-margin-top: 8rem; }
+    #map-canvas-col.map-h { height: clamp(390px, 65dvh, 680px); min-height: 0; }
+  }
+  @media (max-width: 767px) {
+    .mobile-nav { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+    .mobile-nav .mnav-btn { font-size: clamp(.61rem, 2.8vw, .75rem); }
+    #tab-planner .journey-actions { width: 100%; }
+    #tab-planner .journey-actions button { flex: 1 0 auto; }
+  }
+  @media (max-width: 767px) {
+    .route-change-note > div:first-child { display: none; }
+    .route-change-note > div:last-child { padding-inline: 0; text-align: center; }
+    .route-change-note > div:last-child > span { flex-wrap: wrap; justify-content: center; }
+  }
+  @media (max-width: 639px) {
+    .map-toolbar-actions > div:first-child { flex-basis: 100%; }
+    #zoom-stack { right: max(.5rem, env(safe-area-inset-right)); }
+    .map-expanded #zoom-stack { bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div class="journey-launch" id="journey-launch">
@@ -434,17 +521,18 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
       </div>
       <div class="desk-map-toolbar bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-sm space-y-2.5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:pb-0">
+          <div class="flex flex-wrap items-center gap-1.5 pb-0.5 md:pb-0" role="group" aria-label="Network view">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mr-0.5 shrink-0">Network</span>
-            <button data-layer="operational" onclick="setNetworkLayerMode('operational')" class="layer-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 bg-slate-900 text-white">Operational</button>
-            <button data-layer="all" onclick="setNetworkLayerMode('all')" class="layer-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200">All networks</button>
+            <button data-layer="operational" aria-pressed="true" onclick="setNetworkLayerMode('operational')" class="layer-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 bg-slate-900 text-white">Operational</button>
+            <button data-layer="all" aria-pressed="false" onclick="setNetworkLayerMode('all')" class="layer-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200">All networks</button>
 
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <div class="relative flex-1 sm:flex-initial min-w-[170px]">
+          <div class="map-toolbar-actions flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="relative">
               <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
               <input id="map-station-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search the map" aria-label="Search the map" title="Keyboard shortcut: /" class="pl-8 pr-3 py-2 sm:py-1.5 text-sm sm:text-xs rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500 w-full sm:w-56 md:w-60" />
             </div>
+            <button type="button" class="metro-control" id="map-touch-toggle" aria-pressed="false" aria-controls="dmrc-svg" onclick="toggleTouchMap()">Move map</button>
             <button class="metro-control" id="saved-toggle" aria-expanded="false" aria-controls="saved-drawer" onclick="toggleSavedDrawer()">☆ Saved (0)</button>
             <button id="btn-toggle-labels" onclick="toggleShowAllLabels()" class="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">Labels: Compact</button>
             <button id="btn-toggle-sidebar" onclick="toggleMapSidebar()" class="hidden lg:inline-block px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">Hide Sidebar</button>
@@ -470,6 +558,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
             <button onclick="clearRouteOverlay()" class="px-2 py-1 rounded-lg bg-white border border-red-200 text-red-700 font-bold hover:bg-red-100">✕ Clear</button>
           </div>
         </div>
+        <p class="map-gesture-hint">
+          <span class="mouse-hint">Drag to move. Use the zoom buttons or Ctrl/⌘ + scroll to zoom.</span>
+          <span class="touch-hint">Swipe to scroll the page. Turn on Move map to drag or pinch.</span>
+        </p>
         <div id="line-filter-pills" class="flex items-center lg:flex-wrap gap-1.5 pt-1.5 border-t border-slate-100 overflow-x-auto no-scrollbar"></div>
       </div>
 
@@ -679,7 +771,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Upcoming DMRC Phase-IV, Phase-VA, NMRC &amp; Gurugram Metro (GMRL)</h2>
           <p class="text-xs text-slate-500 mt-0.5">Upcoming corridors and extensions, including NMRC’s three Aqua Line projects</p>
         </div>
-        <button onclick="viewAllUpcomingOnMap()" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition shadow shrink-0">View All Upcoming Lines on Map</button>
       </div>
       <div id="upcoming-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4"></div>
     </section>
@@ -695,7 +786,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
           <div class="space-y-3">
             <div class="relative">
               <label for="route-origin" class="block text-xs font-bold text-slate-700 mb-1">From</label>
-              <div class="relative">
+              <div class="relative station-field">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-extrabold flex items-center justify-center pointer-events-none">A</span>
                 <input id="route-origin" placeholder="Search departure station" type="text" autocomplete="off" enterkeyhint="next" value="Rajiv Chowk" class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                 <button type="button" onclick="clearInput('route-origin')" aria-label="Clear origin" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-sm">✕</button>
@@ -706,7 +797,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
             </div>
             <div class="relative">
               <label for="route-dest" class="block text-xs font-bold text-slate-700 mb-1">To</label>
-              <div class="relative">
+              <div class="relative station-field">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center pointer-events-none">B</span>
                 <input id="route-dest" placeholder="Search arrival station" type="text" autocomplete="off" enterkeyhint="go" value="Noida Sector-62" class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                 <button type="button" onclick="clearInput('route-dest')" aria-label="Clear destination" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-sm">✕</button>
@@ -4943,7 +5034,7 @@ function publicPlacesAt(station) {
         } else {
           list.innerHTML = items.map((s, i) => `
             <button type="button" role="option" data-i="${i}" class="ac-item w-full text-left px-3 py-2.5 sm:py-2 flex items-center justify-between gap-2 text-sm sm:text-xs ${i === active ? 'bg-slate-100' : ''} hover:bg-slate-50">
-              <span class="font-semibold text-slate-800 truncate">${highlightMatch(s, q)}</span>
+              <span class="ac-station-name font-semibold text-slate-800">${highlightMatch(s, q)}</span>
               <span class="flex items-center gap-0.5 shrink-0">${badge ? badge(s) : lineDots(s)}</span>
             </button>`).join('');
         }
@@ -4980,11 +5071,11 @@ function publicPlacesAt(station) {
     // =========================================================================
     // 4. INTERACTIVE MAP STATE, PAN/ZOOM & RENDERING
     // =========================================================================
-    let networkLayerMode = 'operational';
     let currentLineFilter = 'all';
     let showAllLabels = true;
     let isSidebarHidden = false;
     let isMapExpanded = false;
+    let touchMapEnabled = false;
     let viewSize = { w: 1200, h: 720 };
     let mapInitialized = false;
     let mapTransform = { x: 80, y: 30, scale: 0.38 };
@@ -5013,10 +5104,7 @@ function publicPlacesAt(station) {
     function isSegmentVisible(rawLid) {
       if (rawLid === 'rrts' || rawLid === 'up_aqua_full_service') return false;
       if (!LINE_META[getCanonicalLineId(rawLid)]) return false;
-      const up = isUpcomingSegment(rawLid);
-      if (networkLayerMode === 'operational' && up) return false;
-      if (networkLayerMode === 'upcoming' && !up) return false;
-      return true;
+      return !isUpcomingSegment(rawLid);
     }
     function meerutShift(base, idx) {
       const k = 1.5;
@@ -5139,6 +5227,16 @@ function publicPlacesAt(station) {
       if (!isSidebarHidden && isDesktop()) closeStationCard(true);
       else if (selectedStation) showStationCard(selectedStation);
     }
+    function toggleTouchMap() {
+      touchMapEnabled = !touchMapEnabled;
+      $('map-canvas-col').classList.toggle('map-touch-active', touchMapEnabled);
+      const button = $('map-touch-toggle');
+      button.setAttribute('aria-pressed', String(touchMapEnabled));
+      button.textContent = touchMapEnabled ? 'Scroll page' : 'Move map';
+      document.querySelector('.map-gesture-hint .touch-hint').textContent = touchMapEnabled
+        ? 'Drag or pinch the map. Tap Scroll page to return to page scrolling.'
+        : 'Swipe to scroll the page. Turn on Move map to drag or pinch.';
+    }
     function toggleMapExpand(force) {
       isMapExpanded = typeof force === 'boolean' ? force : !isMapExpanded;
       $('map-canvas-col').classList.toggle('map-expanded', isMapExpanded);
@@ -5157,19 +5255,13 @@ function publicPlacesAt(station) {
       showToast(showAllLabels ? 'Compact station labels' : 'Larger station labels');
     }
     function setNetworkLayerMode(mode) {
-      networkLayerMode = mode;
+      if (mode === 'all') filterMapLine('all');
       $('map-tooltip')?.classList.add('hidden');
-      document.querySelectorAll('.layer-btn').forEach(b => setActive(b, b.dataset.layer === mode, 'bg-slate-900 text-white', 'bg-slate-100 text-slate-700 hover:bg-slate-200'));
-      if (currentLineFilter !== 'all') {
-        const sec = QUICK_SECTION_FILTERS.find(s => s.id === currentLineFilter);
-        if (sec && (mode === 'upcoming' || (sec.id === 'sec_deepali_majlis' && mode !== 'operational'))) {
-          currentLineFilter = 'all';
-        } else if (!sec && LINE_META[currentLineFilter]) {
-          const st = LINE_META[currentLineFilter].status;
-          if (mode === 'operational' && st !== 'operational') currentLineFilter = 'all';
-          if (mode === 'upcoming' && st !== 'upcoming' && !['magenta', 'aqua', 'red'].includes(currentLineFilter)) currentLineFilter = 'all';
-        }
-      }
+      document.querySelectorAll('.layer-btn').forEach(button => {
+        const active = button.dataset.layer === mode;
+        button.setAttribute('aria-pressed', String(active));
+        setActive(button, active, 'bg-slate-900 text-white', 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+      });
       renderLineFilterPills();
       renderSidebarActive();
       renderSchematicMap();
@@ -5178,21 +5270,6 @@ function publicPlacesAt(station) {
       if (routeOverlay && lineId !== 'all') clearRouteOverlay(false);
       currentLineFilter = (!force && currentLineFilter === lineId && lineId !== 'all') ? 'all' : lineId;
       const activeSection = QUICK_SECTION_FILTERS.find(s => s.id === currentLineFilter);
-      if (activeSection) {
-        if (activeSection.id === 'sec_deepali_majlis' || networkLayerMode === 'upcoming') {
-          setNetworkLayerMode('operational');
-          currentLineFilter = activeSection.id;
-        }
-      } else if (currentLineFilter !== 'all' && LINE_META[currentLineFilter]) {
-        const targetStatus = LINE_META[currentLineFilter].status;
-        if (networkLayerMode === 'operational' && (targetStatus === 'upcoming' || (!force && ['magenta', 'red'].includes(currentLineFilter)))) {
-          setNetworkLayerMode('all');
-          currentLineFilter = lineId;
-        } else if (networkLayerMode === 'upcoming' && targetStatus === 'operational' && !['magenta', 'aqua', 'red'].includes(currentLineFilter)) {
-          setNetworkLayerMode('all');
-          currentLineFilter = lineId;
-        }
-      }
       renderLineFilterPills();
       renderSidebarActive();
       renderSchematicMap();
@@ -5208,13 +5285,9 @@ function publicPlacesAt(station) {
     function renderLineFilterPills() {
       const container = $('line-filter-pills');
       if (!container) return;
-      const visibleLines = Object.keys(LINE_META).filter(lid => {
-        if (lid === 'up_red_ext') return false;
-        const m = LINE_META[lid];
-        if (networkLayerMode === 'operational') return m.status === 'operational';
-        if (networkLayerMode === 'upcoming') return m.status === 'upcoming' || ['magenta', 'aqua', 'red'].includes(lid);
-        return true;
-      });
+      const visibleLineIds = new Set(Object.keys(CORRIDOR_STATIONS)
+        .filter(isSegmentVisible).map(getCanonicalLineId));
+      const visibleLines = Object.keys(LINE_META).filter(id => visibleLineIds.has(id));
       let html = `<button onclick="filterMapLine('all')" class="px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold border transition whitespace-nowrap shrink-0 ${currentLineFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">All (${visibleLines.length})</button>`;
       const pill = (id, label, color, textColor, active) => `
         <button data-pill="${id}" onclick="filterMapLine('${id}')" class="px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${active ? 'ring-2 ring-offset-1 ring-slate-900' : 'opacity-90 hover:opacity-100 hover:-translate-y-px'}" style="background:${active ? color : '#ffffff'};color:${active ? textColor : '#1e293b'};border-color:${color}">
@@ -5222,21 +5295,20 @@ function publicPlacesAt(station) {
         </button>`;
       visibleLines.forEach(lid => {
         const m = LINE_META[lid];
-        let label = m.shortName;
-        if (lid === 'magenta' && networkLayerMode === 'upcoming') label = 'Line 8 - Magenta (under construction)';
-        else if (lid === 'aqua' && networkLayerMode === 'upcoming') label = 'Aqua Line (Knowledge Park-V ↔ Boraki Station)';
-        html += pill(lid, label, m.color, m.textColor, currentLineFilter === lid);
+        html += pill(lid, m.shortName, m.color, m.textColor, currentLineFilter === lid);
       });
-      if (networkLayerMode !== 'upcoming') {
-        QUICK_SECTION_FILTERS.forEach(sec => {
-          if (sec.id === 'sec_deepali_majlis' && networkLayerMode !== 'operational') return;
-          html += pill(sec.id, sec.label, sec.color, sec.textColor, currentLineFilter === sec.id);
-        });
-      }
+      QUICK_SECTION_FILTERS.forEach(sec => {
+        html += pill(sec.id, sec.label, sec.color, sec.textColor, currentLineFilter === sec.id);
+      });
       container.innerHTML = html;
       const activePill = container.querySelector(`[data-pill="${currentLineFilter}"]`);
       if (activePill && container.scrollWidth > container.clientWidth) {
-        activePill.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+        const strip = container.getBoundingClientRect();
+        const pill = activePill.getBoundingClientRect();
+        container.scrollBy({
+          left: pill.left + pill.width / 2 - strip.left - strip.width / 2,
+          behavior: prefersReducedMotion ? 'auto' : 'smooth'
+        });
       }
     }
 
@@ -5441,7 +5513,7 @@ function publicPlacesAt(station) {
     function isInterchangeStation(stName) {
       const lines = mapStationLines(stName);
       const hasSkywalk = SKYWALK_LINKS.some(sw => sw.from === stName || sw.to === stName);
-      return lines.length > 1 || hasSkywalk || stName === 'Maujpur-Babarpur' || stName === 'Ashok Park Main' || (networkLayerMode !== 'operational' && stName === 'Jasola Vihar Shaheen Bagh');
+      return lines.length > 1 || hasSkywalk || stName === 'Maujpur-Babarpur' || stName === 'Ashok Park Main';
     }
 
     // Monument illustrations sit in their own schematic space beside the railway.
@@ -6119,6 +6191,7 @@ function publicPlacesAt(station) {
       svg.addEventListener('touchstart', () => collapseHudOnPhone(), { passive: true });
 
       svg.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         const unit = e.deltaMode === 1 ? 0.05 : 0.0022;
         const factor = clamp(Math.exp(-e.deltaY * unit * (e.ctrlKey ? 2.5 : 1)), 0.7, 1.4);
@@ -6179,65 +6252,99 @@ function publicPlacesAt(station) {
         zoomAt(p.x, p.y, e.shiftKey ? 0.55 : 1.8, true);
       });
 
-      // Touch: one-finger pan, two-finger pinch, double-tap zoom
+      // Update only the SVG transform while fingers are moving.
+      let touchFrame = 0;
+      let pinchCenter = null;
+      const paintTouch = () => {
+        if (touchFrame) return;
+        touchFrame = requestAnimationFrame(() => {
+          touchFrame = 0;
+          applyMapTransform();
+        });
+      };
+      const measurePinch = ([a, b]) => ({
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2,
+        distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+      });
       svg.addEventListener('touchstart', (e) => {
         lastPointerTouch = true;
+        if (!touchMapEnabled && !isMapExpanded) return;
         hideTooltip();
         if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
         if (e.touches.length === 1) {
           isPanning = true;
           touchMoved = false;
-          activePinchDist = null;
           panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         } else if (e.touches.length === 2) {
           isPanning = false;
           touchMoved = true;
-          activePinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchCenter = measurePinch(Array.from(e.touches));
+          activePinchDist = Math.max(1, pinchCenter.distance);
         }
-      }, { passive: false });
+      }, { passive: true });
       svg.addEventListener('touchmove', (e) => {
+        if (!touchMapEnabled && !isMapExpanded) return;
         if (e.touches.length === 1 && isPanning) {
-          const dxPx = e.touches[0].clientX - panStart.x, dyPx = e.touches[0].clientY - panStart.y;
-          if (!touchMoved && Math.hypot(dxPx, dyPx) > 6) touchMoved = true;
-          if (!touchMoved) return;
-          e.preventDefault();
-          panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-          panBy(dxPx, dyPx);
-        } else if (e.touches.length === 2 && activePinchDist) {
-          e.preventDefault();
-          const newDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          const factor = newDist / activePinchDist;
-          activePinchDist = newDist;
-          const mid = getSvgPoint((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
-          zoomAt(mid.x, mid.y, factor, false);
+          const {clientX: x, clientY: y} = e.touches[0];
+          const dx = x - panStart.x, dy = y - panStart.y;
+          if (!touchMoved && Math.hypot(dx, dy) < 4) return;
+          touchMoved = true;
+          if (e.cancelable) e.preventDefault();
+          panStart = {x, y};
+          mapTransform.x += dx;
+          mapTransform.y += dy;
+          paintTouch();
+        } else if (e.touches.length === 2 && pinchCenter) {
+          if (e.cancelable) e.preventDefault();
+          const next = measurePinch(Array.from(e.touches));
+          const before = getSvgPoint(pinchCenter.x, pinchCenter.y);
+          const after = getSvgPoint(next.x, next.y);
+          const scale = clamp(mapTransform.scale * Math.max(1, next.distance) / activePinchDist, MIN_SCALE, MAX_SCALE);
+          const ratio = scale / mapTransform.scale;
+          mapTransform = {scale, x: after.x - (before.x - mapTransform.x) * ratio,
+            y: after.y - (before.y - mapTransform.y) * ratio};
+          pinchCenter = next;
+          activePinchDist = Math.max(1, next.distance);
+          paintTouch();
         }
       }, { passive: false });
-      svg.addEventListener('touchend', (e) => {
-        if (e.touches.length === 1) {
-          // Lifted one finger of a pinch: continue panning smoothly with the remaining finger
-          isPanning = true;
-          activePinchDist = null;
-          panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      const finishTouch = (e) => {
+        if (!touchMapEnabled && !isMapExpanded) return;
+        if (e.type === 'touchend' && e.touches.length > 0) {
+          if (e.touches.length === 1) {
+            isPanning = true;
+            activePinchDist = null;
+            pinchCenter = null;
+            panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
           return;
         }
-        if (e.touches.length === 0) {
-          const wasTap = !touchMoved;
-          isPanning = false;
-          activePinchDist = null;
-          dragMoved = touchMoved;
-          if (wasTap && e.changedTouches.length) {
-            const t = e.changedTouches[0];
-            const now = Date.now();
-            if (now - lastTap.t < 300 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
-              const p = getSvgPoint(t.clientX, t.clientY);
-              zoomAt(p.x, p.y, 1.8, true);
-              lastTap = { t: 0, x: 0, y: 0 };
-            } else {
-              lastTap = { t: now, x: t.clientX, y: t.clientY };
-            }
-          }
+        isPanning = false;
+        activePinchDist = null;
+        pinchCenter = null;
+        dragMoved = touchMoved || e.type === 'touchcancel';
+        if (touchFrame) {
+          cancelAnimationFrame(touchFrame);
+          touchFrame = 0;
+          applyMapTransform();
         }
-      });
+        if (dragMoved) {
+          lastTap.t = 0;
+          scheduleRender();
+          return;
+        }
+        const tap = e.changedTouches[0];
+        if (!tap) return;
+        const now = Date.now();
+        if (now - lastTap.t < 300 && Math.hypot(tap.clientX - lastTap.x, tap.clientY - lastTap.y) < 30) {
+          const point = getSvgPoint(tap.clientX, tap.clientY);
+          zoomAt(point.x, point.y, 1.8, true);
+          lastTap.t = 0;
+        } else lastTap = {t: now, x: tap.clientX, y: tap.clientY};
+      };
+      svg.addEventListener('touchend', finishTouch);
+      svg.addEventListener('touchcancel', finishTouch);
     }
     function showTooltip(name, x, y) {
       const tip = $('map-tooltip');
@@ -6427,8 +6534,8 @@ function publicPlacesAt(station) {
       const match = resolveStationName(stName);
       if (!match) { showToast('Station not found'); return; }
       const lines = STATION_LINES[match] || [];
-      const onlyUpcomingVisible = !Object.keys(CORRIDOR_STATIONS).some(raw => isSegmentVisible(raw) && CORRIDOR_STATIONS[raw].includes(match));
-      if (onlyUpcomingVisible) setNetworkLayerMode('all');
+      const unavailableOnMap = !Object.keys(CORRIDOR_STATIONS).some(raw => isSegmentVisible(raw) && CORRIDOR_STATIONS[raw].includes(match));
+      if (unavailableOnMap) { showToast('This station is unavailable on the operational map.'); return; }
       if (currentLineFilter !== 'all' && !lines.includes(currentLineFilter) && !QUICK_SECTION_FILTERS.some(s => s.id === currentLineFilter && CORRIDOR_STATIONS[s.corridorKey].includes(match))) {
         currentLineFilter = 'all';
         renderLineFilterPills();
@@ -6474,19 +6581,8 @@ function publicPlacesAt(station) {
     function startTrainSimulation(lineId, customStations = null, customTitle = null, customColor = null, journey = null) {
       const meta = LINE_META[lineId];
       if (!meta && !customStations) return;
-      let stList = customStations || (lineId === 'rrts' ? CORRIDOR_STATIONS.rrts_main_line : CORRIDOR_STATIONS[lineId]) || [];
-      let simTitle = customTitle || meta.name;
-      if (lineId === 'red' && !customStations && networkLayerMode !== 'operational') {
-        stList = networkLayerMode === 'upcoming' ? CORRIDOR_STATIONS.up_red_ext :
-          [...CORRIDOR_STATIONS.red.slice().reverse(), ...CORRIDOR_STATIONS.up_red_ext.slice(1)];
-        simTitle = networkLayerMode === 'upcoming' ? 'Red Line · Rithala to Nathupur (upcoming)' : 'Red Line · Shaheed Sthal to Nathupur (future route)';
-      } else if (lineId === 'magenta' && !customStations) {
-        if (networkLayerMode === 'operational') stList = CORRIDOR_STATIONS.magenta;
-        else { startBotanicalInderlokPreview(); return; }
-      } else if (lineId === 'aqua' && !customStations) {
-        if (networkLayerMode === 'operational') stList = CORRIDOR_STATIONS.aqua;
-        else { stList = CORRIDOR_STATIONS.up_aqua_full_service; simTitle = 'Aqua Line (Knowledge Park-V ↔ Boraki Station)'; }
-      }
+      const stList = customStations || (lineId === 'rrts' ? CORRIDOR_STATIONS.rrts_main_line : CORRIDOR_STATIONS[lineId]) || [];
+      const simTitle = customTitle || meta.name;
       if (stList.length < 2) return;
       Object.assign(simState, {
         active: true, playing: true, lineId, title: simTitle, color: customColor || meta.color, stations: stList,
@@ -6932,6 +7028,15 @@ function publicPlacesAt(station) {
     function displayFare(amount) {
       return '₹' + (Math.round(amount * 100) / 100).toLocaleString('en-IN');
     }
+    // Regular station-pair fare shown in the DMRC journey result for Mayur Vihar-I.
+    const DMRC_STANDARD_PAIR_FARES = new Map([
+      ['Jasola Vihar Shaheen Bagh|Mayur Vihar-I', 43]
+    ]);
+    function dmrcStandardPairFare(legs) {
+      if (!legs.length || !legs.every(leg =>
+        LINE_META[leg.lineId]?.operator === 'DMRC' && leg.lineId !== 'orange' && !leg.isSkywalk)) return null;
+      return DMRC_STANDARD_PAIR_FARES.get([legs[0].from, legs.at(-1).to].sort().join('|')) ?? null;
+    }
     function computeOfficialFareAndTime(steps, dayType, timeType, rrtsClass) {
       let totalKm = 0, totalMinutes = 0, standardFare = 0, smartCardFare = 0;
       const legs = [];
@@ -7033,6 +7138,7 @@ function publicPlacesAt(station) {
         leg.fare = legFare;
       });
       let dmrcSlab = 0;
+      const dmrcPairFare = dmrcStandardPairFare(legs);
       if (hasDmrcStandard) {
         let slab = 11;
         if (dmrcKm <= 2) slab = 11;
@@ -7041,13 +7147,14 @@ function publicPlacesAt(station) {
         else if (dmrcKm <= 21) slab = 43;
         else if (dmrcKm <= 32) slab = 54;
         else slab = 64;
+        if (dmrcPairFare !== null) slab = dmrcPairFare;
         if (dayType === 'sunday') slab = ({11:11,21:11,32:21,43:32,54:43,64:54})[slab];
         const discountRate = timeType === 'offpeak' && dayType !== 'sunday' ? 0.8 : 0.9;
         standardFare += slab;
         smartCardFare += Math.max(10, Math.round(slab * discountRate));
         dmrcSlab = slab;
       }
-      return { legs, totalKm: Number(totalKm.toFixed(2)).toString(), totalMinutes: Math.round(totalMinutes), totalStops: steps.length, standardFare, smartCardFare, dmrcKm, dmrcSlab, integratedTickets, fareIncomplete, hasRapid, hasAirport };
+      return { legs, totalKm: Number(totalKm.toFixed(2)).toString(), totalMinutes: Math.round(totalMinutes), totalStops: steps.length, standardFare, smartCardFare, dmrcKm, dmrcSlab, dmrcPairFare, integratedTickets, fareIncomplete, hasRapid, hasAirport };
     }
 
     let lastRoute = null;
@@ -7332,6 +7439,37 @@ function publicPlacesAt(station) {
       const source = 'https://new.delhimetrorail.com/en';
       return {source};
     }
+    const corridorTimetables = {
+      aqua: ["NMRC Aqua Line", "Noida Sector 51 → Depot Station", "Depot Station → Noida Sector 51", "06:00 AM – 11:25 PM", "06:00 AM – 11:25 PM", "08:00 AM – 11:25 PM"],
+      rapid: ["Rapid Metro Gurugram", "Sector 55–56 → Phase 3", "Phase 3 → Sector 55–56", "06:05 AM – 10:00 PM", "06:05 AM – 10:00 PM", "06:05 AM – 10:00 PM"],
+      rrts: ["Namo Bharat RRTS", "Sarai Kale Khan → Modipuram", "Modipuram → Sarai Kale Khan", "06:00 AM – 10:00 PM", "06:00 AM – 10:00 PM", "06:00 AM – 10:00 PM"],
+      meerut: ["Meerut Metro", "Meerut South → Modipuram", "Modipuram → Meerut South", "06:00 AM – 10:00 PM", "06:00 AM – 10:00 PM", "06:00 AM – 10:00 PM"],
+      red: ["Red Line (Line 1)", "Rithala → Shaheed Sthal (New Bus Adda)", "Shaheed Sthal (New Bus Adda) → Rithala", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      yellow: ["Yellow Line (Line 2)", "Samaypur Badli → Millennium City Centre Gurugram", "Millennium City Centre Gurugram → Samaypur Badli", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      blue: ["Blue Line (Line 3)", "Dwarka Sector 21 → Noida Electronic City", "Noida Electronic City → Dwarka Sector 21", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      blue_branch: ["Blue Branch (Line 4)", "Yamuna Bank → Vaishali", "Vaishali → Yamuna Bank", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      green: ["Green Line (Line 5)", "Inderlok → Brigadier Hoshiyar Singh", "Brigadier Hoshiyar Singh → Inderlok", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      green_kirti_spur: ["Green Line (Branch)", "Kirti Nagar → Ashok Park Main", "Ashok Park Main → Kirti Nagar", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      violet: ["Violet Line (Line 6)", "Kashmere Gate → Raja Nahar Singh (Ballabhgarh)", "Raja Nahar Singh (Ballabhgarh) → Kashmere Gate", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      pink: ["Pink Line (Line 7)", "Circular Line (+) – Clockwise", "Circular Line (−) – Anticlockwise", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      pink_shiv_maujpur: ["Pink Line (Branch)", "Maujpur–Babarpur → Shiv Vihar", "Shiv Vihar → Maujpur–Babarpur", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "07:00 AM – 11:00 PM"],
+      magenta: ["Magenta Line (Line 8 – Section 1)", "Botanical Garden → Krishna Park Extension", "Krishna Park Extension → Botanical Garden", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "07:00 AM – 11:00 PM"],
+      magenta_north_op: ["Magenta Line (Line 8 – Section 2)", "Deepali Chowk → Majlis Park", "Majlis Park → Deepali Chowk", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "07:00 AM – 11:00 PM"],
+      grey: ["Grey Line (Line 9)", "Dwarka → Dhansa Bus Stand", "Dhansa Bus Stand → Dwarka", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM", "06:00 AM – 11:00 PM"],
+      orange: ["Airport Express Line", "New Delhi → Yashobhoomi Dwarka Sector 25", "Yashobhoomi Dwarka Sector 25 → New Delhi", "04:40 AM – 11:40 PM", "04:40 AM – 11:40 PM", "04:40 AM – 11:40 PM"]
+    };
+    function corridorTimingForLeg(leg, towards, sunday) {
+      const branches = {magenta:'magenta_north_op', pink:'pink_shiv_maujpur', green:'green_kirti_spur'};
+      const branch = branches[leg.lineId];
+      const branchStops = CORRIDOR_STATIONS[branch];
+      const useBranch = branchStops && leg.stops.some(station =>
+        branchStops.includes(station) && !CORRIDOR_STATIONS[leg.lineId].includes(station));
+      const key = towards === 'Vaishali' && leg.lineId === 'blue' ? 'blue_branch' : useBranch ? branch : leg.lineId;
+      const row = corridorTimetables[key];
+      if (!row) return null;
+      const [first,last] = row[sunday ? 5 : 3].split(' – ');
+      return {first,last};
+    }
     function renderRouteTrainTimes(legs) {
       const trains = legs.filter(leg => !leg.isSkywalk);
       if (!trains.length) return '';
@@ -7339,11 +7477,12 @@ function publicPlacesAt(station) {
       const operational = buildRoutingGraph(false);
       return `<section aria-labelledby="route-train-times">
         <h3 id="route-train-times" class="font-bold">First and last trains</h3>
-        <p class="mt-1 text-sm text-slate-700">Published departures from each boarding station, in IST. Check each connection separately for late trips.</p>
+        <p class="mt-1 text-sm text-slate-700">Times are in IST. Each card identifies whether the times are station departures or general corridor hours.</p>
         <div class="landmark-grid">${trains.map(leg => {
           const towards = leg.towards || getLegTowards(leg, lastRoute.includeUpcoming);
           const future = leg.stops.slice(1).some((to,i) => !operational[leg.stops[i]]?.some(edge => edge.to === to && edge.lineId === leg.lineId));
           const timing = future ? {} : publishedTrainTimes(leg, towards, sunday);
+          const reference = !future && !timing.first ? corridorTimingForLeg(leg, towards, sunday) : null;
           const last = timing.last?.startsWith('00:') ? timing.last + ' (next day)' : timing.last;
           return `<article class="landmark-card">
             <header class="landmark-header"><h4>${escHtml(LINE_META[leg.lineId].name)} · ${escHtml(leg.from)}</h4></header>
@@ -7351,6 +7490,10 @@ function publicPlacesAt(station) {
               <p class="font-semibold">Towards ${escHtml(towards)}</p>
               ${timing.first ? `<dl class="route-contact-row"><dt>First</dt><dd>${timing.first}</dd></dl>
                 <dl class="route-contact-row"><dt>Last</dt><dd>${last}</dd></dl><p>${timing.days}</p>`
+                : reference ? `<p class="font-semibold mt-2">Corridor hours · ${sunday ? 'Sunday' : 'Monday–Saturday'}</p>
+                  <dl class="route-contact-row"><dt>First service</dt><dd>${reference.first}</dd></dl>
+                  <dl class="route-contact-row"><dt>Last service</dt><dd>${reference.last}</dd></dl>
+                  <p>${escHtml(timing.note || 'Exact departures from this boarding station are unconfirmed.')}</p>`
                 : `<p>${future ? 'Upcoming service. Timetable pending.' : escHtml(timing.note || 'Check the operator’s timetable for this station and direction.')}</p>`}
               ${timing.source ? `<a class="v-link" href="${timing.source}" target="_blank" rel="noopener noreferrer">Official first / last train information</a>` : ''}
             </div>
@@ -7539,7 +7682,7 @@ function publicPlacesAt(station) {
         const sameTicket = prev?.integratedNcrtc && leg.integratedNcrtc;
         const ncrtcTicketHeader = leg.integratedNcrtc && !prev?.integratedNcrtc
           ? '<p class="poi-card font-bold">Namo Bharat + Meerut Metro · One NCRTC ticket</p>' : '';
-        const changeNote = i > 0 && prev && !prev.isSkywalk ? `<div class="flex items-start">
+        const changeNote = i > 0 && prev && !prev.isSkywalk ? `<div class="route-change-note flex items-start">
               <div class="w-[42%] sm:w-56 shrink-0 pr-4"></div>
               <div class="flex-1 min-w-0 py-1.5 pl-7">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-yellow-500 bg-yellow-200 text-yellow-900 text-[11px] font-bold shadow-sm">Change Train <span class="font-semibold text-yellow-800">• ${sameTicket ? 'same NCRTC ticket' : leg.sameLineChange ? 'same line' : '~4 min estimate'}</span> · ${stationGuidanceLink(leg.from,'Corridor and gates')}</span>
@@ -7580,7 +7723,7 @@ function publicPlacesAt(station) {
             <ol class="flex-1 min-w-0">${rows}</ol>
           </div>`;
       }).join('');
-      const fareNote = summary.dmrcSlab ? `<div class="text-[11px] text-slate-500">DMRC fare estimate from schematic distance: ${summary.dmrcKm.toFixed(1)} km → ₹${summary.dmrcSlab}${dayType === 'sunday' ? ' (Sunday/holiday cap)' : ''}</div>` : '';
+      const fareNote = summary.dmrcSlab ? `<div class="text-[11px] text-slate-500">${summary.dmrcPairFare === null ? 'DMRC fare estimate from schematic distance: ' + summary.dmrcKm.toFixed(1) + ' km' : 'DMRC station-pair fare'} → ₹${summary.dmrcSlab}${dayType === 'sunday' ? ' (Sunday/holiday cap)' : ''}</div>` : '';
       panel.innerHTML = `
         <div class="space-y-4 anim-fade">
           <div class="route-summary-header flex flex-wrap items-center justify-between gap-2">
@@ -7600,6 +7743,7 @@ function publicPlacesAt(station) {
             <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Est. Time</div><div class="text-xl font-extrabold mt-0.5">${summary.totalMinutes} min</div></div>
             <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Route km • Changes</div><div class="text-base font-extrabold mt-1">${summary.totalKm} km • ${interchanges}</div><div class="text-xs text-slate-600 mt-1">${new Set([origin, ...steps.map(step => step.to)]).size} stations on this trip</div></div>
           </div>
+          ${renderRouteTrainTimes(displayLegs)}
           ${plannedMagenta || plannedRed ? '<p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900"><strong>Future route.</strong> This trip uses a section under construction.</p>' : ''}
           <section class="journey-guide" aria-label="Stop-by-stop journey guide">
             <div class="guide-top"><h3>Stop-by-stop guide</h3><span id="guide-count"></span></div>
@@ -7614,7 +7758,24 @@ function publicPlacesAt(station) {
           ${summary.integratedTickets.map(ticket => `<p class="text-xs text-slate-600">NCRTC through fare · ${escHtml(ticket.from)} → ${escHtml(ticket.to)} · ${ticket.amount === null ? 'Check NCRTC for the fare' : `₹${ticket.amount} estimated`} · <a class="v-link" href="https://namobharat.ncrtc.in/web/" target="_blank" rel="noopener noreferrer">NCRTC fare calculator</a></p>`).join('')}
           <div class="flex h-2 rounded-full overflow-hidden bg-slate-100">${realLegs.map(l => `<span title="${escHtml(LINE_META[l.lineId].name)}" style="flex:${l.stops.length - 1};background:${LINE_META[l.lineId].color}"></span>`).join('')}</div>
           <section class="route-itinerary" aria-label="Route itinerary"><h3>Route itinerary</h3>${legsHtml}</section>
-          ${renderRouteTrainTimes(displayLegs)}
+          <details class="corridor-schedule">
+            <summary>Corridor timetable overview</summary>
+            <p class="corridor-schedule-note">Reference hours supplied for each corridor, in IST. Use station-specific departures above when available.</p>
+            <div class="corridor-schedule-scroll" tabindex="0" role="region" aria-label="Scrollable corridor timetable">
+              <table>
+                <thead><tr><th scope="col">Metro line / corridor</th><th scope="col">Start to end</th><th scope="col">End to start</th><th scope="col">Monday–Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+                <tbody>
+                ${Object.values(corridorTimetables).map(([name, ...cells]) =>
+                  `<tr><th scope="row">${escHtml(name)}</th>${cells.map(cell => `<td>${escHtml(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <aside class="corridor-service-notice" aria-label="Metro service timing notice">
+              <strong>Metro service timing notice</strong>
+              <p>Metro timings may vary during the winter season (particularly on the Magenta, Pink and Grey Lines), national holidays, festivals, marathons, trade fairs, government events and scheduled maintenance. Passengers are advised to check official updates before travelling.</p>
+              <p>NMRC’s published Sunday service starts at 08:00 AM from both terminals. <a class="v-link" href="https://nmrcnoida.com/Passenger-Information/Metro-Rail/Train-Timings" target="_blank" rel="noopener noreferrer">NMRC timetable</a></p>
+            </aside>
+          </details>
           ${renderRouteTicketing(realLegs)}
           ${renderPassengerSupport(realLegs)}
           ${renderEndpointGates(origin, dest)}
@@ -7662,12 +7823,16 @@ function publicPlacesAt(station) {
     function showRouteOnMap() {
       if (!lastRoute) return;
       const stations = [lastRoute.steps[0].from, ...lastRoute.steps.map(s => s.to)];
-      routeOverlay = { steps: lastRoute.steps, stations, origin: lastRoute.origin, dest: lastRoute.dest };
       const operational = buildRoutingGraph(false);
       const usesUpcoming = lastRoute.steps.some(step => !operational[step.from]?.some(edge =>
         edge.to === step.to && edge.lineId === step.lineId));
+      if (usesUpcoming) {
+        showToast('This journey uses upcoming service. Its details are available in the route planner.');
+        return false;
+      }
+      routeOverlay = { steps: lastRoute.steps, stations, origin: lastRoute.origin, dest: lastRoute.dest };
       currentLineFilter = 'all';
-      setNetworkLayerMode(usesUpcoming ? 'all' : 'operational');
+      setNetworkLayerMode('operational');
       stopTrainSimulation();
       renderLineFilterPills();
       renderSidebarActive();
@@ -7675,6 +7840,7 @@ function publicPlacesAt(station) {
       $('route-banner-text').textContent = `Route: ${lastRoute.origin} → ${lastRoute.dest} • ₹${lastRoute.summary.standardFare} • ${lastRoute.summary.totalMinutes} min`;
       switchTab('map');
       requestAnimationFrame(() => fitToNames(stations, true));
+      return true;
     }
     // ---- Ride a planned route: one train per line, get off at each interchange and board the next train ----
     // Keep the moving train / walking passenger visible: gently pan if it slides under the HUD or off-screen
@@ -7716,17 +7882,6 @@ function publicPlacesAt(station) {
       });
       return { legs, idx: 0, done: false, origin: lastRoute.origin, dest: lastRoute.dest };
     }
-    function buildBotanicalInderlokPreview() {
-      const c = CORRIDOR_STATIONS;
-      const stations = [...c.magenta.slice().reverse(), ...c.up_magenta_west.slice(1),
-        ...c.magenta_north_op.slice(1), ...c.up_magenta_ext.slice(1), ...c.up_magenta_va.slice(1),
-        ...c.up_magenta_inderlok.slice(0, -1).reverse()];
-      return {
-        origin: 'Botanical Garden', dest: 'Inderlok', idx: 0, done: false, future: true, returnAfterArrival: true,
-        legs: [{ type: 'train', lineId: 'magenta', stations, color: LINE_META.magenta.color,
-          name: 'Magenta Line 8', towards: 'Inderlok' }]
-      };
-    }
     function reverseFuturePreview(journey) {
       const legs = journey.legs.slice().reverse().map(leg => {
         if (leg.type !== 'train') return leg;
@@ -7735,15 +7890,6 @@ function publicPlacesAt(station) {
       });
       return { ...journey, origin: journey.dest, dest: journey.origin, legs, idx: 0,
         done: false, returnAfterArrival: false };
-    }
-    function startBotanicalInderlokPreview() {
-      switchTab('map');
-      clearRouteOverlay(false);
-      currentLineFilter = 'magenta';
-      setNetworkLayerMode('all');
-      const journey = buildBotanicalInderlokPreview();
-      startJourneyLeg(journey, 0);
-      fitToNames(journey.legs.filter(leg => leg.type === 'train').flatMap(leg => leg.stations), true);
     }
     function startJourneyLeg(journey, i) {
       journey.idx = i;
@@ -7846,8 +7992,7 @@ function publicPlacesAt(station) {
       }).join('');
     }
     function rideRoute() {
-      if (!lastRoute) return;
-      showRouteOnMap();
+      if (!showRouteOnMap()) return;
       const journey = buildRideJourney();
       const first = journey.legs.findIndex(l => l.type === 'train');
       if (first < 0) return;
@@ -7892,13 +8037,6 @@ function publicPlacesAt(station) {
       if (changed) window.scrollTo({ top: 0, behavior: 'auto' });
       if (tabId === 'stats' && changed) runCountUps();
       if (tabId !== 'map' && isMapExpanded) toggleMapExpand(false);
-    }
-    function viewAllUpcomingOnMap() {
-      switchTab('map');
-      clearRouteOverlay(false);
-      setNetworkLayerMode('upcoming');
-      filterMapLine('all');
-      requestAnimationFrame(() => fitToNames(getVisibleStationNames(), true));
     }
     function renderSidebarActive() {
       document.querySelectorAll('#sidebar-corridor-list [data-line]').forEach(b => {
@@ -7984,7 +8122,7 @@ function publicPlacesAt(station) {
     function renderUpcoming() {
       const upGrid = $('upcoming-cards-grid');
       const upKeys = Object.keys(LINE_META).filter(k => LINE_META[k].status === 'upcoming');
-      const card = (color, textColor, title, meta, desc, btnLabel, onclick, stations) => `
+      const card = (color, textColor, title, meta, desc, stations) => `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 transition">
           <div class="space-y-2">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -7995,18 +8133,16 @@ function publicPlacesAt(station) {
             ${stations ? `<details><summary class="text-[11px] font-bold text-slate-500 hover:text-slate-800 inline-flex items-center gap-1">View ${stations.length} stations <span class="chev">▾</span></summary>
               <div class="flex flex-wrap gap-1 mt-2">${stations.map(s => `<button data-act="locate" data-station="${escHtml(s)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-semibold text-slate-700">${escHtml(s)}</button>`).join('')}</div></details>` : ''}
           </div>
-          <button onclick="${onclick}" class="w-full py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[.99] text-white text-xs font-bold transition">${btnLabel}</button>
         </div>`;
       const futureRide = card(LINE_META.magenta.color, '#FFFFFF', 'Botanical Garden → Inderlok',
-        'Future journey', 'Follow one animated train via Indraprastha and New Delhi to Inderlok, then ride back.',
-        'Play future journey', 'startBotanicalInderlokPreview()');
+        'Future journey', 'Planned journey via Indraprastha and New Delhi to Inderlok.');
       const magentaCard = [...UPCOMING_MAGENTA_SEGMENTS].map(key => {
         const stations = CORRIDOR_STATIONS[key];
         const title = stations[0] + ' ↔ ' + stations[stations.length - 1];
         const phase = key === 'up_magenta_va' ? 'IV-A' : 'IV';
         return card(LINE_META.magenta.color, '#FFFFFF', title, 'Magenta Line · Phase ' + phase,
           'Under construction on the <a class="underline" href="https://delhi-ncr-metro-journey-desk.remotecedar2.chatgpt.site/dmrc-network-august-2026.pdf" target="_blank" rel="noopener">August 2026 DMRC map</a>.',
-          'Preview this section', "switchTab('map'); clearRouteOverlay(false); setNetworkLayerMode('upcoming'); filterMapLine('magenta', true); startTrainSimulation('magenta', CORRIDOR_STATIONS['" + key + "'], 'Under construction · " + title + "');", stations);
+          stations);
       }).join('');
       const nmrcProjects = [
         ['up_aqua_kp5', 'Sector 51 – Knowledge Park V', '17.435 km • 11 new stations', 'Blue Line interchange at Sector 61.', 'd3'],
@@ -8017,14 +8153,13 @@ function publicPlacesAt(station) {
         const stations = [...CORRIDOR_STATIONS[key]];
         if (key === 'up_aqua_ext') stations.reverse();
         const line = key === 'up_aqua_ext' ? key : 'aqua';
-        const action = `switchTab('map'); clearRouteOverlay(false); setNetworkLayerMode('upcoming'); filterMapLine('${line}', true); startTrainSimulation('${line}', CORRIDOR_STATIONS['${key}']${key === 'up_aqua_ext' ? '.slice().reverse()' : ''}, '${title}');`;
         return card(LINE_META[line].color, LINE_META[line].textColor, title, details,
           `${note} <a class="underline" href="https://www.nmrcnoida.com/assets/videos/${video}.mp4" target="_blank" rel="noopener">Watch NMRC route video</a>`,
-          'Simulate extension on map', action, stations);
+          stations);
       }).join('');
       upGrid.innerHTML = futureRide + magentaCard + aquaCards + upKeys.filter(lid => lid !== 'up_aqua_ext').map(lid => {
         const m = LINE_META[lid];
-        return card(m.color, m.textColor, m.name, `${m.lengthKm.toFixed(3)} km • ${m.officialStations} Stns`, escHtml(m.terminals), 'Simulate Corridor on Map', lid === 'up_red_ext' ? "switchTab('map'); setNetworkLayerMode('all'); filterMapLine('red', true);" : `switchTab('map'); filterMapLine('${lid}', true);`, CORRIDOR_STATIONS[lid]);
+        return card(m.color, m.textColor, m.name, `${m.lengthKm.toFixed(3)} km • ${m.officialStations} Stns`, escHtml(m.terminals), CORRIDOR_STATIONS[lid]);
       }).join('');
     }
 
@@ -8244,7 +8379,9 @@ function publicPlacesAt(station) {
       populateDirLineSelect();
       filterDirectory();
       renderRouteChips();
+      const mapSearchStations = ALL_STATIONS.filter(station => mapStationLines(station).length);
       attachAutocomplete($('map-station-search'), {
+        suggestions: (query, limit) => searchStations(query, limit, mapSearchStations),
         onPick: (s) => { $('map-station-search').blur(); focusStation(s); },
         onEnter: () => { const v = $('map-station-search').value; if (v.trim()) focusStation(v); }
       });
