@@ -8116,8 +8116,8 @@ function publicPlacesAt(station) {
       const pair = NCRTC_FARES[NCRTC_FARE_STATIONS.indexOf(from)]?.[NCRTC_FARE_STATIONS.indexOf(to)];
       return pair?.[premium ? 1 : 0] ?? null;
     }
-    function aquaStationFare(hops, holiday) {
-      const band = [1,2,6,9,16,Infinity].findIndex(limit => hops <= limit);
+    function aquaStationFare(stationsCount, holiday) {
+      const band = [2,3,6,9,16,Infinity].findIndex(limit => stationsCount <= limit);
       return (holiday ? [10,10,15,20,30,40] : [10,15,20,30,40,50])[band];
     }
     function rapidStationFare(from, to) {
@@ -8126,7 +8126,9 @@ function publicPlacesAt(station) {
       return (south.has(from) && loop.has(to)) || (loop.has(from) && south.has(to)) ? 35 : 20;
     }
     function displayFare(amount) {
-      return '₹' + (Math.round(amount * 100) / 100).toLocaleString('en-IN');
+      const val = Math.round(amount * 100) / 100;
+      const hasPaise = Math.abs(val - Math.round(val)) > 0.001;
+      return '₹' + val.toLocaleString('en-IN', hasPaise ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
     }
     // Regular station-pair fare shown in the DMRC journey result for Mayur Vihar-I.
     const DMRC_STANDARD_PAIR_FARES = new Map([
@@ -8213,21 +8215,33 @@ function publicPlacesAt(station) {
           const iA = ORANGE_STATIONS.indexOf(leg.from), iB = ORANGE_STATIONS.indexOf(leg.to);
           const baseOrange = (iA !== -1 && iB !== -1) ? ORANGE_FARE_MATRIX[iA][iB] : 43;
           legFare = baseOrange;
-          standardFare += baseOrange; smartCardFare += baseOrange;
+          standardFare += baseOrange; smartCardFare += Math.round(baseOrange * 0.9 * 100) / 100;
           totalMinutes += runningMinutes(leg, (leg.km / 75) * 60 / (leg.stops.length - 1) + 0.5);
         } else if (leg.lineId === 'aqua' || leg.lineId === 'up_aqua_ext') {
-          const hops = leg.stops.length - 1;
-          const aquaFare = aquaStationFare(hops, dayType === 'sunday');
+          const stationsCount = leg.stops.length;
+          const aquaFare = aquaStationFare(stationsCount, dayType === 'sunday');
+          const aquaOffPeak = timeType === 'offpeak' && dayType !== 'sunday';
+          const aquaPeakCard = Math.round(aquaFare * 0.9 * 100) / 100;
+          const aquaOffPeakCard = Math.round(aquaFare * 0.8 * 100) / 100;
           fareIncomplete ||= leg.lineId === 'up_aqua_ext' || !CORRIDOR_STATIONS.aqua.includes(leg.from) || !CORRIDOR_STATIONS.aqua.includes(leg.to);
           legFare = aquaFare;
-          standardFare += aquaFare; smartCardFare += aquaFare * 0.9;
+          leg.aquaPeakCard = aquaPeakCard;
+          leg.aquaOffPeakCard = aquaOffPeakCard;
+          standardFare += aquaFare;
+          smartCardFare += aquaOffPeak ? aquaOffPeakCard : aquaPeakCard;
           totalMinutes += runningMinutes(leg, 2.1);
         } else if (leg.lineId === 'rapid') {
           const hops = leg.stops.length - 1;
           hasRapid = true;
           const rapidFare = rapidStationFare(leg.from, leg.to);
+          const rapidOffPeak = timeType === 'offpeak' && dayType !== 'sunday';
+          const rapidPeakCard = Math.round(rapidFare * 0.9 * 100) / 100;
+          const rapidOffPeakCard = Math.round(rapidFare * 0.8 * 100) / 100;
           legFare = rapidFare;
-          standardFare += rapidFare; smartCardFare += rapidFare;
+          leg.rapidPeakCard = rapidPeakCard;
+          leg.rapidOffPeakCard = rapidOffPeakCard;
+          standardFare += rapidFare;
+          smartCardFare += rapidOffPeak ? rapidOffPeakCard : rapidPeakCard;
           totalMinutes += runningMinutes(leg, 1.9);
         } else {
           hasDmrcStandard = true;
@@ -8237,7 +8251,7 @@ function publicPlacesAt(station) {
         }
         leg.fare = legFare;
       });
-      let dmrcSlab = 0;
+      let dmrcSlab = 0, dmrcCardNote = '';
       const dmrcPairFare = dmrcStandardPairFare(legs);
       if (hasDmrcStandard) {
         let slab = 11;
@@ -8249,12 +8263,54 @@ function publicPlacesAt(station) {
         else slab = 64;
         if (dmrcPairFare !== null) slab = dmrcPairFare;
         if (dayType === 'sunday') slab = ({11:11,21:11,32:21,43:32,54:43,64:54})[slab];
-        const discountRate = timeType === 'offpeak' && dayType !== 'sunday' ? 0.8 : 0.9;
+        const isOffPeak = timeType === 'offpeak' && dayType !== 'sunday';
+        const peakCard = Math.round(slab * 0.9 * 100) / 100;
+        const offPeakCard = Math.round(slab * 0.8 * 100) / 100;
+        const activeCard = isOffPeak ? offPeakCard : peakCard;
         standardFare += slab;
-        smartCardFare += Math.max(10, Math.round(slab * discountRate));
+        smartCardFare += activeCard;
         dmrcSlab = slab;
+        dmrcCardNote = dayType === 'sunday'
+          ? 'Sun/Holiday 10% off'
+          : isOffPeak
+            ? `Off-peak 20% • Peak ${displayFare(peakCard)}`
+            : `Peak 10% • Off-peak ${displayFare(offPeakCard)}`;
       }
-      return { legs, totalKm: Number(totalKm.toFixed(2)).toString(), totalMinutes: Math.round(totalMinutes), totalStops: steps.length, standardFare, smartCardFare, dmrcKm, dmrcSlab, dmrcPairFare, integratedTickets, fareIncomplete, hasRapid, hasAirport };
+      const hasAqua = legs.some(l => l.lineId === 'aqua' || l.lineId === 'up_aqua_ext');
+      const hasNcrtc = legs.some(isNcrtcRide);
+      const opParts = [];
+      if (hasDmrcStandard) opParts.push('DMRC');
+      if (hasAirport) opParts.push('Airport Exp.');
+      if (hasAqua) opParts.push('NMRC Aqua');
+      if (hasRapid) opParts.push('Rapid');
+      if (hasNcrtc) opParts.push('NCRTC');
+      if (opParts.length > 1) {
+        dmrcCardNote = `Combined (${opParts.join(' + ')})`;
+      } else if (!hasDmrcStandard) {
+        if (hasAirport) dmrcCardNote = 'Smart Card / NCMC 10% off';
+        else if (hasAqua) {
+          const aquaLeg = legs.find(l => l.lineId === 'aqua' || l.lineId === 'up_aqua_ext');
+          const isAquaOffPeak = timeType === 'offpeak' && dayType !== 'sunday';
+          dmrcCardNote = dayType === 'sunday'
+            ? 'NMRC Sun/Holiday 10% off'
+            : isAquaOffPeak
+              ? `Off-peak 20% • Peak ${displayFare(aquaLeg?.aquaPeakCard ?? smartCardFare)}`
+              : `Peak 10% • Off-peak ${displayFare(aquaLeg?.aquaOffPeakCard ?? smartCardFare)}`;
+        }
+        else if (hasRapid) {
+          const rapidLeg = legs.find(l => l.lineId === 'rapid');
+          const isRapidOffPeak = timeType === 'offpeak' && dayType !== 'sunday';
+          dmrcCardNote = dayType === 'sunday'
+            ? 'Sun/Holiday 10% off'
+            : isRapidOffPeak
+              ? `Off-peak 20% • Peak ${displayFare(rapidLeg?.rapidPeakCard ?? smartCardFare)}`
+              : `Peak 10% • Off-peak ${displayFare(rapidLeg?.rapidOffPeakCard ?? smartCardFare)}`;
+        }
+        else if (hasNcrtc) dmrcCardNote = `${rrtsClass === 'premium' ? 'Premium' : 'Standard'} coach • NCMC points`;
+      }
+      standardFare = Math.round(standardFare * 100) / 100;
+      smartCardFare = Math.round(smartCardFare * 100) / 100;
+      return { legs, totalKm: Number(totalKm.toFixed(2)).toString(), totalMinutes: Math.round(totalMinutes), totalStops: steps.length, standardFare, smartCardFare, dmrcKm, dmrcSlab, dmrcCardNote, dmrcPairFare, integratedTickets, fareIncomplete, hasRapid, hasAirport };
     }
 
     let lastRoute = null;
@@ -8844,7 +8900,7 @@ function publicPlacesAt(station) {
           </div>
           <div class="desk-route-metrics grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="p-3 rounded-xl bg-slate-900 text-white"><div class="text-[10px] uppercase font-bold text-slate-400">Estimated QR fare</div><div class="text-xl font-extrabold mt-0.5">${summary.fareIncomplete ? "Check fare" : displayFare(summary.standardFare)}</div></div>
-            <div class="p-3 rounded-xl bg-emerald-600 text-white"><div class="text-[10px] uppercase font-bold text-emerald-100">Estimated card fare</div><div class="text-xl font-extrabold mt-0.5">${summary.fareIncomplete ? "Check fare" : displayFare(summary.smartCardFare)}</div></div>
+            <div class="p-3 rounded-xl bg-emerald-600 text-white"><div class="text-[10px] uppercase font-bold text-emerald-100">Estimated card fare</div><div class="text-xl font-extrabold mt-0.5">${summary.fareIncomplete ? "Check fare" : displayFare(summary.smartCardFare)}</div>${!summary.fareIncomplete && summary.dmrcCardNote ? `<div class="text-[11px] text-emerald-100/95 mt-0.5">${escHtml(summary.dmrcCardNote)}</div>` : ''}</div>
             <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Est. Time</div><div class="text-xl font-extrabold mt-0.5">${summary.totalMinutes >= 60 ? `${Math.floor(summary.totalMinutes / 60)}h ${summary.totalMinutes % 60}m` : `${summary.totalMinutes} min`}</div>${summary.totalMinutes >= 60 ? `<div class="text-[11px] text-slate-500 mt-0.5">${summary.totalMinutes} min total</div>` : ""}</div>
             <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Route km • Changes</div><div class="text-base font-extrabold mt-1">${summary.totalKm} km • ${interchanges}</div><div class="text-xs text-slate-600 mt-1">${new Set([origin, ...steps.map(step => step.to)]).size} stations on this trip</div></div>
           </div>
@@ -8859,7 +8915,7 @@ function publicPlacesAt(station) {
           </section>
           ${fareNote}
           ${summary.hasAirport ? '<p class="text-xs text-slate-600">Airport Express QR fares use the published table. Check the <a class="v-link" href="https://new.delhimetrorail.com/" target="_blank" rel="noopener">DMRC planner</a> for interchange and card pricing.</p>' : ''}
-          ${summary.hasRapid ? '<p class="text-xs text-slate-600">Rapid Metro estimate uses the published station-pair reference. <a class="v-link" href="https://delhimetrorail.com/fare" target="_blank" rel="noopener">DMRC’s fare summary</a> lists ₹20, so check the station fare for longer trips.</p>' : ''}
+          ${summary.hasRapid ? '<p class="text-xs text-slate-600">Rapid Metro Gurugram fare is ₹20 (₹35 between Sector 53–56 and the Cyber City loop), with 10% Smart Card discount (₹18) and 20% off-peak Smart Card discount (₹16) on Mon–Sat. Weekday frequency: Peak (08:00–11:00 &amp; 16:00–20:00) every 4 min 30 sec; Non-Peak (11:00–16:00) every 7 min 20 sec. <a class="v-link" href="https://new.delhimetrorail.com/en/rapid-metro" target="_blank" rel="noopener">Official DMRC Rapid Metro info</a>.</p>' : ''}
           ${realLegs.some(leg => leg.lineId === 'rrts' || leg.lineId === 'meerut') ? '<p class="text-xs text-slate-600">NCRTC station-pair fares are estimates. NCMC loyalty points are earned separately. <a class="v-link" href="https://namobharat.ncrtc.in/web/" target="_blank" rel="noopener">Check NCRTC fare</a></p>' : ''}
           ${summary.integratedTickets.map(ticket => `<p class="text-xs text-slate-600">NCRTC through fare · ${escHtml(ticket.from)} → ${escHtml(ticket.to)} · ${ticket.amount === null ? 'Check NCRTC for the fare' : `₹${ticket.amount} estimated`} · <a class="v-link" href="https://namobharat.ncrtc.in/web/" target="_blank" rel="noopener noreferrer">NCRTC fare calculator</a></p>`).join('')}
           <div class="flex h-2 rounded-full overflow-hidden bg-slate-100">${realLegs.map(l => `<span title="${escHtml(LINE_META[l.lineId].name)}" style="flex:${l.stops.length - 1};background:${LINE_META[l.lineId].color}"></span>`).join('')}</div>
@@ -9550,9 +9606,9 @@ function publicPlacesAt(station) {
         <div>
           <div class="commute-estimator-title">Monthly commute estimate (${commuteDays} days × 2 trips)</div>
           <div class="commute-estimator-stats">
-            <span>QR: <strong>₹${monthlyQr.toLocaleString('en-IN')}</strong></span>
-            <span>Smart Card: <strong>₹${monthlyCard.toLocaleString('en-IN')}</strong></span>
-            ${saved > 0 ? `<span class="commute-save-pill">Save ₹${saved.toLocaleString('en-IN')}/mo</span>` : ''}
+            <span>QR: <strong>${displayFare(monthlyQr)}</strong></span>
+            <span>Smart Card: <strong>${displayFare(monthlyCard)}</strong></span>
+            ${saved > 0 ? `<span class="commute-save-pill">Save ${displayFare(saved)}/mo</span>` : ''}
           </div>
         </div>
         <div class="commute-days-group" role="group" aria-label="Commute days per month">
