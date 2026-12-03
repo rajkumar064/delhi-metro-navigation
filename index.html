@@ -1024,7 +1024,71 @@
     .guide-actions .metro-control { border-color: var(--desk-border-strong); background: var(--desk-paper); color: var(--desk-ink); }
     .guide-actions .metro-control:hover { background: var(--desk-accent-soft); border-color: var(--desk-accent-bright); color: var(--desk-accent); }
 
-    #tab-planner .route-itinerary > h3 { margin: 0 0 0.7rem; font-weight: 800; letter-spacing: -0.02em; color: var(--journey-ink); }
+    #tab-planner .route-itinerary-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      margin: 0 0 0.8rem;
+    }
+    #tab-planner .route-itinerary-head h3 {
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--journey-ink);
+    }
+    .route-mode-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--desk-border);
+      background: var(--desk-surface);
+      box-shadow: var(--desk-shadow-xs);
+    }
+    .route-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      padding: 0.38rem 0.78rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--desk-ink-soft);
+      font-size: 0.76rem;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .route-mode-btn:hover {
+      background: var(--desk-paper);
+      color: var(--desk-ink);
+    }
+    .route-mode-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, #00756a 0%, #005c53 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(0, 107, 97, 0.55);
+    }
+    .route-mode-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.82;
+      font-variant-numeric: tabular-nums;
+    }
+    .route-mode-btn[aria-pressed="true"] .route-mode-meta {
+      color: #ccfbf1;
+      opacity: 1;
+    }
+    .route-mode-same {
+      font-size: 0.72rem;
+      font-weight: 650;
+      color: var(--desk-muted);
+      padding: 0 0.35rem;
+    }
     #tab-planner .route-leg {
       display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.65rem;
       margin-block: 0.7rem; padding: 0.95rem; border: 1px solid var(--journey-border);
@@ -7874,12 +7938,81 @@ function publicPlacesAt(station) {
     // Operator running times transcribed by metrodelhi.org and NMRC journey planner.
     const HOP_MINUTES = {"red|Madhuban Chowk|Kohat Enclave":1.9,"red|Kohat Enclave|Madhuban Chowk":1.9,"red|Kohat Enclave|Netaji Subhash Place":2.1,"red|Netaji Subhash Place|Kohat Enclave":2.1,"red|Netaji Subhash Place|Keshav Puram":2.3,"red|Keshav Puram|Netaji Subhash Place":2.3,"red|Keshav Puram|Kanhaiya Nagar":1.6,"red|Kanhaiya Nagar|Keshav Puram":1.6,"red|Kanhaiya Nagar|Inderlok":2.0,"red|Inderlok|Kanhaiya Nagar":2.0,"red|Inderlok|Shastri Nagar":2.1,"red|Shastri Nagar|Inderlok":2.1,"red|Shastri Nagar|Pratap Nagar":2.5,"red|Pratap Nagar|Shastri Nagar":2.5,"red|Pratap Nagar|Pulbangash":1.8,"red|Pulbangash|Pratap Nagar":1.8,"red|Pulbangash|Tis Hazari":1.8,"red|Tis Hazari|Pulbangash":1.8,"red|Tis Hazari|Kashmere Gate":2.2,"red|Kashmere Gate|Tis Hazari":2.2,"red|Kashmere Gate|Shastri Park":3.3,"red|Shastri Park|Kashmere Gate":3.3,"red|Shastri Park|Seelampur":2.5,"red|Seelampur|Shastri Park":2.5,"red|Seelampur|Welcome":2.0,"red|Welcome|Seelampur":2.0,"red|Welcome|Shahdara":2.2,"red|Shahdara|Welcome":2.2,"red|Shahdara|Mansarovar Park":2.1,"red|Mansarovar Park|Shahdara":2.1,"red|Mansarovar Park|Jhilmil":2.0,"red|Jhilmil|Mansarovar Park":2.0,"red|Jhilmil|Dilshad Garden":1.9,"red|Dilshad Garden|Jhilmil":1.9,"red|Dilshad Garden|Shaheed Nagar":2.3,"red|Shaheed Nagar|Dilshad Garden":2.3,"red|Shaheed Nagar|Raj Bagh":2.2,"red|Raj Bagh|Shaheed Nagar":2.2,"red|Raj Bagh|Major Mohit Sharma Rajendra Nagar":2.0,"red|Major Mohit Sharma Rajendra Nagar|Raj Bagh":2.0,"red|Major Mohit Sharma Rajendra Nagar|Shyam Park":1.9,"red|Shyam Park|Major Mohit Sharma Rajendra Nagar":1.9,"red|Shyam Park|Mohan Nagar":2.2,"red|Mohan Nagar|Shyam Park":2.2,"red|Mohan Nagar|Arthala":1.5,"red|Arthala|Mohan Nagar":1.5,"red|Arthala|Hindon River":2.3,"red|Hindon River|Arthala":2.3,"red|Hindon River|Shaheed Sthal (New Bus Adda)":1.7,"red|Shaheed Sthal (New Bus Adda)|Hindon River":1.7,"yellow|Samaypur Badli|Rohini Sector-18, 19":2.1,"yellow|Rohini Sector-18, 19|Samaypur Badli":2.1,"yellow|Rohini Sector-18, 19|Haiderpur Badli Mor":2.9,"yellow|Haiderpur Badli Mor|Rohini Sector-18, 19":2.9,"yellow|Haiderpur Badli Mor|Jahangirpuri":2.2,"yellow|Jahangirpuri|Haiderpur Badli Mor":2.2,"yellow|Jahangirpuri|Adarsh Nagar":2.0,"yellow|Adarsh Nagar|Jahangirpuri":2.0,"yellow|Adarsh Nagar|Azadpur":2.2,"yellow|Azadpur|Adarsh Nagar":2.2,"yellow|Azadpur|Model Town":2.2,"yellow|Model Town|Azadpur":2.2,"yellow|Vishwavidyalaya|Vidhan Sabha":2.2,"yellow|Vidhan Sabha|Vishwavidyalaya":2.2,"yellow|Vidhan Sabha|Civil Lines":2.2,"yellow|Civil Lines|Vidhan Sabha":2.2,"yellow|Civil Lines|Kashmere Gate":2.4,"yellow|Kashmere Gate|Civil Lines":2.4,"yellow|Kashmere Gate|Chandni Chowk":2.3,"yellow|Chandni Chowk|Kashmere Gate":2.3,"yellow|Chandni Chowk|Chawri Bazar":2.2,"yellow|Chawri Bazar|Chandni Chowk":2.2,"yellow|Chawri Bazar|New Delhi":1.7,"yellow|New Delhi|Chawri Bazar":1.7,"yellow|New Delhi|Rajiv Chowk":2.4,"yellow|Rajiv Chowk|New Delhi":2.4,"yellow|Rajiv Chowk|Patel Chowk":2.3,"yellow|Patel Chowk|Rajiv Chowk":2.3,"yellow|Patel Chowk|Central Secretariat":1.9,"yellow|Central Secretariat|Patel Chowk":1.9,"yellow|Lok Kalyan Marg|Jor Bagh":2.3,"yellow|Jor Bagh|Lok Kalyan Marg":2.3,"yellow|Jor Bagh|Dilli Haat - INA":2.2,"yellow|Dilli Haat - INA|Jor Bagh":2.2,"yellow|Dilli Haat - INA|AIIMS":1.8,"yellow|AIIMS|Dilli Haat - INA":1.8,"yellow|AIIMS|Green Park":2.2,"yellow|Green Park|AIIMS":2.2,"yellow|Green Park|Hauz Khas":2.6,"yellow|Hauz Khas|Green Park":2.6,"yellow|Hauz Khas|Malviya Nagar":2.7,"yellow|Malviya Nagar|Hauz Khas":2.7,"yellow|Malviya Nagar|Saket":2.4,"yellow|Saket|Malviya Nagar":2.4,"yellow|Saket|Qutab Minar":2.8,"yellow|Qutab Minar|Saket":2.8,"yellow|Qutab Minar|Chhatarpur":2.8,"yellow|Chhatarpur|Qutab Minar":2.8,"yellow|Chhatarpur|Sultanpur":2.6,"yellow|Sultanpur|Chhatarpur":2.6,"yellow|Sultanpur|Ghitorni":2.1,"yellow|Ghitorni|Sultanpur":2.1,"yellow|Ghitorni|Arjan Garh":3.2,"yellow|Arjan Garh|Ghitorni":3.2,"yellow|Arjan Garh|Guru Dronacharya":3.3,"yellow|Guru Dronacharya|Arjan Garh":3.3,"yellow|Guru Dronacharya|Sikanderpur":1.9,"yellow|Sikanderpur|Guru Dronacharya":1.9,"yellow|Sikanderpur|M.G. Road":2.2,"yellow|M.G. Road|Sikanderpur":2.2,"yellow|M.G. Road|IFFCO Chowk":2.5,"yellow|IFFCO Chowk|M.G. Road":2.5,"yellow|IFFCO Chowk|Millennium City Centre Gurugram":2.3,"yellow|Millennium City Centre Gurugram|IFFCO Chowk":2.3,"blue|Dwarka Sector-21|Dwarka Sector-8":3.0,"blue|Dwarka Sector-8|Dwarka Sector-21":3.0,"blue|Dwarka Sector-8|Dwarka Sector-9":2.0,"blue|Dwarka Sector-9|Dwarka Sector-8":2.0,"blue|Dwarka Sector-9|Dwarka Sector-10":2.1,"blue|Dwarka Sector-10|Dwarka Sector-9":2.1,"blue|Dwarka Sector-10|Dwarka Sector-11":2.0,"blue|Dwarka Sector-11|Dwarka Sector-10":2.0,"blue|Dwarka Sector-11|Dwarka Sector-12":2.0,"blue|Dwarka Sector-12|Dwarka Sector-11":2.0,"blue|Dwarka Sector-12|Dwarka Sector-13":2.0,"blue|Dwarka Sector-13|Dwarka Sector-12":2.0,"blue|Dwarka Sector-13|Dwarka Sector-14":1.9,"blue|Dwarka Sector-14|Dwarka Sector-13":1.9,"blue|Dwarka Sector-14|Dwarka-Kakrola":2.4,"blue|Dwarka-Kakrola|Dwarka Sector-14":2.4,"blue|Dwarka-Kakrola|Dwarka Mor":2.5,"blue|Dwarka Mor|Dwarka-Kakrola":2.5,"blue|Dwarka Mor|Nawada":2.2,"blue|Nawada|Dwarka Mor":2.2,"blue|Nawada|Uttam Nagar West":2.0,"blue|Uttam Nagar West|Nawada":2.0,"blue|Uttam Nagar West|Uttam Nagar East":2.0,"blue|Uttam Nagar East|Uttam Nagar West":2.0,"blue|Uttam Nagar East|Janakpuri West":2.4,"blue|Janakpuri West|Uttam Nagar East":2.4,"blue|Janakpuri West|Janakpuri East":1.9,"blue|Janakpuri East|Janakpuri West":1.9,"blue|Janakpuri East|Tilak Nagar":2.0,"blue|Tilak Nagar|Janakpuri East":2.0,"blue|Tilak Nagar|Subhash Nagar":1.9,"blue|Subhash Nagar|Tilak Nagar":1.9,"blue|Subhash Nagar|Tagore Garden":1.8,"blue|Tagore Garden|Subhash Nagar":1.8,"blue|Tagore Garden|Rajouri Garden":2.2,"blue|Rajouri Garden|Tagore Garden":2.2,"blue|Rajouri Garden|Ramesh Nagar":2.0,"blue|Ramesh Nagar|Rajouri Garden":2.0,"blue|Ramesh Nagar|Moti Nagar":2.2,"blue|Moti Nagar|Ramesh Nagar":2.2,"blue|Moti Nagar|Kirti Nagar":2.0,"blue|Kirti Nagar|Moti Nagar":2.0,"blue|Kirti Nagar|Shadipur":1.9,"blue|Shadipur|Kirti Nagar":1.9,"blue|Shadipur|Patel Nagar":2.3,"blue|Patel Nagar|Shadipur":2.3,"blue|Patel Nagar|Rajendra Place":2.0,"blue|Rajendra Place|Patel Nagar":2.0,"blue|Rajendra Place|Karol Bagh":2.0,"blue|Karol Bagh|Rajendra Place":2.0,"blue|Karol Bagh|Jhandewalan":2.2,"blue|Jhandewalan|Karol Bagh":2.2,"blue|Jhandewalan|Ramakrishna Ashram Marg":2.1,"blue|Ramakrishna Ashram Marg|Jhandewalan":2.1,"blue|Ramakrishna Ashram Marg|Rajiv Chowk":2.5,"blue|Rajiv Chowk|Ramakrishna Ashram Marg":2.5,"blue|Rajiv Chowk|Barakhamba Road":1.8,"blue|Barakhamba Road|Rajiv Chowk":1.8,"blue|Barakhamba Road|Mandi House":2.1,"blue|Mandi House|Barakhamba Road":2.1,"blue|Mandi House|Supreme Court":1.9,"blue|Supreme Court|Mandi House":1.9,"blue|Supreme Court|Indraprastha":1.9,"blue|Indraprastha|Supreme Court":1.9,"blue|Indraprastha|Yamuna Bank":3.0,"blue|Yamuna Bank|Indraprastha":3.0,"blue|Yamuna Bank|Akshardham":2.8,"blue|Akshardham|Yamuna Bank":2.8,"blue|Akshardham|Mayur Vihar-I":2.9,"blue|Mayur Vihar-I|Akshardham":2.9,"blue|Mayur Vihar-I|Mayur Vihar Extension":2.2,"blue|Mayur Vihar Extension|Mayur Vihar-I":2.2,"blue|Mayur Vihar Extension|New Ashok Nagar":2.0,"blue|New Ashok Nagar|Mayur Vihar Extension":2.0,"blue|New Ashok Nagar|Noida Sector-15":2.2,"blue|Noida Sector-15|New Ashok Nagar":2.2,"blue|Noida Sector-15|Noida Sector-16":2.0,"blue|Noida Sector-16|Noida Sector-15":2.0,"blue|Noida Sector-16|Noida Sector-18":2.3,"blue|Noida Sector-18|Noida Sector-16":2.3,"blue|Noida Sector-18|Botanical Garden":2.2,"blue|Botanical Garden|Noida Sector-18":2.2,"blue|Botanical Garden|Golf Course":2.6,"blue|Golf Course|Botanical Garden":2.6,"blue|Golf Course|Noida City Centre":2.1,"blue|Noida City Centre|Golf Course":2.1,"blue|Noida City Centre|Noida Sector-34":2.0,"blue|Noida Sector-34|Noida City Centre":2.0,"blue|Noida Sector-34|Noida Sector-52":2.1,"blue|Noida Sector-52|Noida Sector-34":2.1,"blue|Noida Sector-52|Noida Sector-61":2.5,"blue|Noida Sector-61|Noida Sector-52":2.5,"blue|Noida Sector-61|Noida Sector-59":1.9,"blue|Noida Sector-59|Noida Sector-61":1.9,"blue|Noida Sector-59|Noida Sector-62":2.2,"blue|Noida Sector-62|Noida Sector-59":2.2,"blue|Noida Sector-62|Noida Electronic City":2.3,"blue|Noida Electronic City|Noida Sector-62":2.3,"blue_branch|Yamuna Bank|Laxmi Nagar":2.8,"blue_branch|Laxmi Nagar|Yamuna Bank":2.8,"blue_branch|Laxmi Nagar|Nirman Vihar":2.9,"blue_branch|Nirman Vihar|Laxmi Nagar":2.9,"blue_branch|Nirman Vihar|Preet Vihar":2.2,"blue_branch|Preet Vihar|Nirman Vihar":2.2,"blue_branch|Preet Vihar|Karkarduma":2.0,"blue_branch|Karkarduma|Preet Vihar":2.0,"blue_branch|Karkarduma|Anand Vihar ISBT":2.2,"blue_branch|Anand Vihar ISBT|Karkarduma":2.2,"blue_branch|Anand Vihar ISBT|Kaushambi":2.0,"blue_branch|Kaushambi|Anand Vihar ISBT":2.0,"blue_branch|Kaushambi|Vaishali":2.3,"blue_branch|Vaishali|Kaushambi":2.3,"green|Inderlok|Ashok Park Main":3.2,"green|Ashok Park Main|Inderlok":3.2,"green|Ashok Park Main|Punjabi Bagh":1.9,"green|Punjabi Bagh|Ashok Park Main":1.9,"green|Punjabi Bagh|Punjabi Bagh West":2.3,"green|Punjabi Bagh West|Punjabi Bagh":2.3,"green|Punjabi Bagh West|Shivaji Park":2.4,"green|Shivaji Park|Punjabi Bagh West":2.4,"green|Shivaji Park|Madipur":1.9,"green|Madipur|Shivaji Park":1.9,"green|Madipur|Paschim Vihar East":1.7,"green|Paschim Vihar East|Madipur":1.7,"green|Paschim Vihar East|Paschim Vihar West":1.6,"green|Paschim Vihar West|Paschim Vihar East":1.6,"green|Paschim Vihar West|Peeragarhi":1.8,"green|Peeragarhi|Paschim Vihar West":1.8,"green|Peeragarhi|Udyog Nagar":1.9,"green|Udyog Nagar|Peeragarhi":1.9,"green|Udyog Nagar|Maharaja Surajmal Stadium":1.5,"green|Maharaja Surajmal Stadium|Udyog Nagar":1.5,"green|Maharaja Surajmal Stadium|Nangloi":1.8,"green|Nangloi|Maharaja Surajmal Stadium":1.8,"green|Nangloi|Nangloi Railway Station":1.7,"green|Nangloi Railway Station|Nangloi":1.7,"green|Nangloi Railway Station|Rajdhani Park":2.0,"green|Rajdhani Park|Nangloi Railway Station":2.0,"green|Rajdhani Park|Mundka":2.1,"green|Mundka|Rajdhani Park":2.1,"green|Mundka|Mundka Industrial Area (MIA)":2.4,"green|Mundka Industrial Area (MIA)|Mundka":2.4,"green|Mundka Industrial Area (MIA)|Ghevra Metro Station":2.6,"green|Ghevra Metro Station|Mundka Industrial Area (MIA)":2.6,"green|Ghevra Metro Station|Tikri Kalan":2.6,"green|Tikri Kalan|Ghevra Metro Station":2.6,"green|Tikri Kalan|Tikri Border":2.2,"green|Tikri Border|Tikri Kalan":2.2,"green|Tikri Border|Pandit Shree Ram Sharma":2.1,"green|Pandit Shree Ram Sharma|Tikri Border":2.1,"green|Pandit Shree Ram Sharma|Bahadurgarh City":2.4,"green|Bahadurgarh City|Pandit Shree Ram Sharma":2.4,"green|Bahadurgarh City|Brig. Hoshiar Singh":2.8,"green|Brig. Hoshiar Singh|Bahadurgarh City":2.8,"green|Kirti Nagar|Satguru Ram Singh Marg":2.1,"green|Satguru Ram Singh Marg|Kirti Nagar":2.1,"green|Satguru Ram Singh Marg|Ashok Park Main":3.1,"green|Ashok Park Main|Satguru Ram Singh Marg":3.1,"violet|Kashmere Gate|Lal Quila":2.8,"violet|Lal Quila|Kashmere Gate":2.8,"violet|Lal Quila|Jama Masjid":1.6,"violet|Jama Masjid|Lal Quila":1.6,"violet|Jama Masjid|Delhi Gate":2.3,"violet|Delhi Gate|Jama Masjid":2.3,"violet|Delhi Gate|ITO":2.0,"violet|ITO|Delhi Gate":2.0,"violet|ITO|Mandi House":1.7,"violet|Mandi House|ITO":1.7,"violet|Mandi House|Janpath":3.3,"violet|Janpath|Mandi House":3.3,"violet|Janpath|Central Secretariat":1.4,"violet|Central Secretariat|Janpath":1.4,"violet|Central Secretariat|Khan Market":3.6,"violet|Khan Market|Central Secretariat":3.6,"violet|Khan Market|JLN Stadium":2.5,"violet|JLN Stadium|Khan Market":2.5,"violet|JLN Stadium|Jangpura":2.0,"violet|Jangpura|JLN Stadium":2.0,"violet|Jangpura|Lajpat Nagar":2.6,"violet|Lajpat Nagar|Jangpura":2.6,"violet|Lajpat Nagar|Moolchand":2.0,"violet|Moolchand|Lajpat Nagar":2.0,"violet|Moolchand|Kailash Colony":2.3,"violet|Kailash Colony|Moolchand":2.3,"violet|Kailash Colony|Nehru Place":2.2,"violet|Nehru Place|Kailash Colony":2.2,"violet|Nehru Place|Kalkaji Mandir":1.9,"violet|Kalkaji Mandir|Nehru Place":1.9,"violet|Kalkaji Mandir|Govind Puri":1.9,"violet|Govind Puri|Kalkaji Mandir":1.9,"violet|Govind Puri|Harkesh Nagar Okhla":2.6,"violet|Harkesh Nagar Okhla|Govind Puri":2.6,"violet|Harkesh Nagar Okhla|Jasola Apollo":2.2,"violet|Jasola Apollo|Harkesh Nagar Okhla":2.2,"violet|Jasola Apollo|Sarita Vihar":2.2,"violet|Sarita Vihar|Jasola Apollo":2.2,"violet|Sarita Vihar|Mohan Estate":2.2,"violet|Mohan Estate|Sarita Vihar":2.2,"violet|Mohan Estate|Tughlakabad Station":3.1,"violet|Tughlakabad Station|Mohan Estate":3.1,"violet|Tughlakabad Station|Badarpur Border":2.3,"violet|Badarpur Border|Tughlakabad Station":2.3,"violet|Badarpur Border|Sarai":2.7,"violet|Sarai|Badarpur Border":2.7,"violet|Sarai|NHPC Chowk":3.0,"violet|NHPC Chowk|Sarai":3.0,"violet|NHPC Chowk|Mewala Maharajpur":1.9,"violet|Mewala Maharajpur|NHPC Chowk":1.9,"violet|Mewala Maharajpur|Sector-28 Faridabad":2.0,"violet|Sector-28 Faridabad|Mewala Maharajpur":2.0,"violet|Sector-28 Faridabad|Badkal Mor":2.4,"violet|Badkal Mor|Sector-28 Faridabad":2.4,"violet|Badkal Mor|Old Faridabad":2.2,"violet|Old Faridabad|Badkal Mor":2.2,"violet|Old Faridabad|Neelam Chowk Ajronda":2.2,"violet|Neelam Chowk Ajronda|Old Faridabad":2.2,"violet|Neelam Chowk Ajronda|Bata Chowk":2.2,"violet|Bata Chowk|Neelam Chowk Ajronda":2.2,"violet|Bata Chowk|Escorts Mujesar":2.3,"violet|Escorts Mujesar|Bata Chowk":2.3,"violet|Escorts Mujesar|Sant Surdas (Sihi)":3.2,"violet|Sant Surdas (Sihi)|Escorts Mujesar":3.2,"violet|Sant Surdas (Sihi)|Raja Nahar Singh (Ballabhgarh)":3.5,"violet|Raja Nahar Singh (Ballabhgarh)|Sant Surdas (Sihi)":3.5,"pink|Majlis Park|Azadpur":3.8,"pink|Azadpur|Majlis Park":3.8,"pink|Azadpur|Shalimar Bagh":2.7,"pink|Shalimar Bagh|Azadpur":2.7,"pink|Shalimar Bagh|Netaji Subhash Place":2.5,"pink|Netaji Subhash Place|Shalimar Bagh":2.5,"pink|Netaji Subhash Place|Shakurpur":2.6,"pink|Shakurpur|Netaji Subhash Place":2.6,"pink|Shakurpur|Punjabi Bagh West":3.3,"pink|Punjabi Bagh West|Shakurpur":3.3,"pink|Punjabi Bagh West|ESI-Basaidarapur":2.9,"pink|ESI-Basaidarapur|Punjabi Bagh West":2.9,"pink|ESI-Basaidarapur|Rajouri Garden":1.9,"pink|Rajouri Garden|ESI-Basaidarapur":1.9,"pink|Rajouri Garden|Mayapuri":2.9,"pink|Mayapuri|Rajouri Garden":2.9,"pink|Mayapuri|Naraina Vihar":3.0,"pink|Naraina Vihar|Mayapuri":3.0,"pink|Naraina Vihar|Delhi Cantt.":3.0,"pink|Delhi Cantt.|Naraina Vihar":3.0,"pink|Delhi Cantt.|Durgabai Deshmukh South Campus":4.9,"pink|Durgabai Deshmukh South Campus|Delhi Cantt.":4.9,"pink|Durgabai Deshmukh South Campus|Sir M. Vishweshwaraiah Moti Bagh":2.5,"pink|Sir M. Vishweshwaraiah Moti Bagh|Durgabai Deshmukh South Campus":2.5,"pink|Sir M. Vishweshwaraiah Moti Bagh|Bhikaji Cama Place":2.6,"pink|Bhikaji Cama Place|Sir M. Vishweshwaraiah Moti Bagh":2.6,"pink|Bhikaji Cama Place|Sarojini Nagar":2.2,"pink|Sarojini Nagar|Bhikaji Cama Place":2.2,"pink|Sarojini Nagar|Dilli Haat - INA":2.0,"pink|Dilli Haat - INA|Sarojini Nagar":2.0,"pink|Dilli Haat - INA|South Extension":2.3,"pink|South Extension|Dilli Haat - INA":2.3,"pink|South Extension|Lajpat Nagar":2.8,"pink|Lajpat Nagar|South Extension":2.8,"pink|Lajpat Nagar|Vinobapuri":2.9,"pink|Vinobapuri|Lajpat Nagar":2.9,"pink|Vinobapuri|Ashram":3.0,"pink|Ashram|Vinobapuri":3.0,"pink|Ashram|Sarai Kale Khan - Nizamuddin":2.9,"pink|Sarai Kale Khan - Nizamuddin|Ashram":2.9,"pink|Sarai Kale Khan - Nizamuddin|Mayur Vihar-I":4.9,"pink|Mayur Vihar-I|Sarai Kale Khan - Nizamuddin":4.9,"pink|Trilokpuri-Sanjay Lake|East Vinod Nagar-Mayur Vihar II":2.2,"pink|East Vinod Nagar-Mayur Vihar II|Trilokpuri-Sanjay Lake":2.2,"pink|East Vinod Nagar-Mayur Vihar II|Mandawali - West Vinod Nagar":2.3,"pink|Mandawali - West Vinod Nagar|East Vinod Nagar-Mayur Vihar II":2.3,"pink|Mandawali - West Vinod Nagar|I.P. Extension":2.9,"pink|I.P. Extension|Mandawali - West Vinod Nagar":2.9,"pink|I.P. Extension|Anand Vihar ISBT":4.0,"pink|Anand Vihar ISBT|I.P. Extension":4.0,"pink|Anand Vihar ISBT|Karkarduma":2.2,"pink|Karkarduma|Anand Vihar ISBT":2.2,"pink|Karkarduma|Karkarduma Court":2.3,"pink|Karkarduma Court|Karkarduma":2.3,"pink|Karkarduma Court|Krishna Nagar":1.8,"pink|Krishna Nagar|Karkarduma Court":1.8,"pink|Krishna Nagar|East Azad Nagar":1.7,"pink|East Azad Nagar|Krishna Nagar":1.7,"pink|East Azad Nagar|Welcome":2.4,"pink|Welcome|East Azad Nagar":2.4,"pink|Welcome|Jafrabad":3.1,"pink|Jafrabad|Welcome":3.1,"pink|Jafrabad|Maujpur-Babarpur":2.3,"pink|Maujpur-Babarpur|Jafrabad":2.3,"pink|Maujpur-Babarpur|Yamuna Vihar":2.1,"pink|Yamuna Vihar|Maujpur-Babarpur":2.1,"pink|Yamuna Vihar|Bhajanpura":2.1,"pink|Bhajanpura|Yamuna Vihar":2.1,"pink|Bhajanpura|Khajuri Khas":2.1,"pink|Khajuri Khas|Bhajanpura":2.1,"pink|Khajuri Khas|Nanaksar-Sonia Vihar":2.1,"pink|Nanaksar-Sonia Vihar|Khajuri Khas":2.1,"pink|Nanaksar-Sonia Vihar|Soorghat":2.1,"pink|Soorghat|Nanaksar-Sonia Vihar":2.1,"pink|Soorghat|Jagatpur-Wazirabad":2.1,"pink|Jagatpur-Wazirabad|Soorghat":2.1,"pink|Jagatpur-Wazirabad|Jharoda Majra":2.1,"pink|Jharoda Majra|Jagatpur-Wazirabad":2.1,"pink|Jharoda Majra|Burari":2.5,"pink|Burari|Jharoda Majra":2.5,"pink|Burari|Majlis Park":3.8,"pink|Majlis Park|Burari":3.8,"magenta|Krishna Park Extension|Janakpuri West":12.0,"magenta|Janakpuri West|Krishna Park Extension":12.0,"magenta|Janakpuri West|Dabri Mor - Janakpuri South":5.0,"magenta|Dabri Mor - Janakpuri South|Janakpuri West":5.0,"magenta|Dabri Mor - Janakpuri South|Dashrathpuri":5.0,"magenta|Dashrathpuri|Dabri Mor - Janakpuri South":5.0,"magenta|Dashrathpuri|Palam":2.4,"magenta|Palam|Dashrathpuri":2.4,"magenta|Palam|Sadar Bazar Cantonment":4.0,"magenta|Sadar Bazar Cantonment|Palam":4.0,"magenta|Sadar Bazar Cantonment|Terminal 1-IGI Airport":3.0,"magenta|Terminal 1-IGI Airport|Sadar Bazar Cantonment":3.0,"magenta|Terminal 1-IGI Airport|Shankar Vihar":3.2,"magenta|Shankar Vihar|Terminal 1-IGI Airport":3.2,"magenta|Shankar Vihar|Vasant Vihar":2.8,"magenta|Vasant Vihar|Shankar Vihar":2.8,"magenta|Vasant Vihar|Munirka":2.7,"magenta|Munirka|Vasant Vihar":2.7,"magenta|Munirka|R.K. Puram":2.2,"magenta|R.K. Puram|Munirka":2.2,"magenta|R.K. Puram|IIT":1.9,"magenta|IIT|R.K. Puram":1.9,"magenta|IIT|Hauz Khas":2.0,"magenta|Hauz Khas|IIT":2.0,"magenta|Hauz Khas|Panchsheel Park":2.7,"magenta|Panchsheel Park|Hauz Khas":2.7,"magenta|Panchsheel Park|Chirag Delhi":2.1,"magenta|Chirag Delhi|Panchsheel Park":2.1,"magenta|Chirag Delhi|Greater Kailash":1.8,"magenta|Greater Kailash|Chirag Delhi":1.8,"magenta|Greater Kailash|Nehru Enclave":2.3,"magenta|Nehru Enclave|Greater Kailash":2.3,"magenta|Nehru Enclave|Kalkaji Mandir":1.6,"magenta|Kalkaji Mandir|Nehru Enclave":1.6,"magenta|Kalkaji Mandir|Okhla NSIC":2.0,"magenta|Okhla NSIC|Kalkaji Mandir":2.0,"magenta|Okhla NSIC|Sukhdev Vihar":2.1,"magenta|Sukhdev Vihar|Okhla NSIC":2.1,"magenta|Sukhdev Vihar|Jamia Millia Islamia":2.4,"magenta|Jamia Millia Islamia|Sukhdev Vihar":2.4,"magenta|Jamia Millia Islamia|Okhla Vihar":2.4,"magenta|Okhla Vihar|Jamia Millia Islamia":2.4,"magenta|Okhla Vihar|Jasola Vihar Shaheen Bagh":5.0,"magenta|Jasola Vihar Shaheen Bagh|Okhla Vihar":5.0,"magenta|Jasola Vihar Shaheen Bagh|Kalindi Kunj":5.0,"magenta|Kalindi Kunj|Jasola Vihar Shaheen Bagh":5.0,"magenta|Kalindi Kunj|Okhla Bird Sanctuary":2.4,"magenta|Okhla Bird Sanctuary|Kalindi Kunj":2.4,"magenta|Okhla Bird Sanctuary|Botanical Garden":3.4,"magenta|Botanical Garden|Okhla Bird Sanctuary":3.4,"magenta|Deepali Chowk|Madhuban Chowk":3.6,"magenta|Madhuban Chowk|Deepali Chowk":3.6,"magenta|Haiderpur Badli Mor|Bhalswa":3.6,"magenta|Bhalswa|Haiderpur Badli Mor":1.8,"magenta|Bhalswa|Majlis Park":1.8,"magenta|Majlis Park|Bhalswa":1.8,"pink|Maujpur-Babarpur|Gokulpuri":2.3,"pink|Gokulpuri|Maujpur-Babarpur":2.3,"pink|Gokulpuri|Johri Enclave":2.3,"pink|Johri Enclave|Gokulpuri":2.3,"pink|Johri Enclave|Shiv Vihar":1.8,"pink|Shiv Vihar|Johri Enclave":1.8,"grey|Dwarka-Kakrola|Nangli":2.3,"grey|Nangli|Dwarka-Kakrola":2.3,"grey|Nangli|Najafgarh":4.1,"grey|Najafgarh|Nangli":4.1,"grey|Najafgarh|Dhansa Bus Stand":4.6,"grey|Dhansa Bus Stand|Najafgarh":4.6,"orange|New Delhi|Shivaji Stadium":2.8,"orange|Shivaji Stadium|New Delhi":2.8,"orange|Shivaji Stadium|Dhaula Kuan":5.0,"orange|Dhaula Kuan|Shivaji Stadium":5.0,"orange|Dhaula Kuan|Delhi Aerocity":5.0,"orange|Delhi Aerocity|Dhaula Kuan":5.0,"orange|Delhi Aerocity|Airport (T-3)":3.5,"orange|Airport (T-3)|Delhi Aerocity":3.5,"orange|Airport (T-3)|Dwarka Sector-21":3.1,"orange|Dwarka Sector-21|Airport (T-3)":3.1,"orange|Dwarka Sector-21|Yashobhoomi Dwarka Sector-25":2.1,"orange|Yashobhoomi Dwarka Sector-25|Dwarka Sector-21":2.1,"rapid|Sector 55-56|Sector-54 Chowk":1.8,"rapid|Sector-54 Chowk|Sector 55-56":1.8,"rapid|Sector-54 Chowk|Sector-53-54":2.3,"rapid|Sector-53-54|Sector-54 Chowk":2.3,"rapid|Sector-53-54|Sector-42-43":2.0,"rapid|Sector-42-43|Sector-53-54":2.0,"rapid|Sector-42-43|Phase-1":2.3,"rapid|Phase-1|Sector-42-43":2.3,"rapid|Phase-1|Sikanderpur":2.2,"rapid|Sikanderpur|Phase-1":2.2,"rapid|Sikanderpur|Phase-2":1.8,"rapid|Phase-2|Sikanderpur":1.8,"rapid|Phase-2|Belvedere Towers":1.5,"rapid|Belvedere Towers|Cyber City":1.9,"rapid|Cyber City|Moulsari Avenue":1.7,"rapid|Moulsari Avenue|Phase-3":2.0,"rapid|Phase-3|Phase-2":1.7,"aqua|Noida Sector-51|Noida Sector-50":2.0,"aqua|Noida Sector-50|Noida Sector-51":2.0,"aqua|Noida Sector-50|Noida Sector-76":2.0,"aqua|Noida Sector-76|Noida Sector-50":2.0,"aqua|Noida Sector-76|Noida Sector-101":2.0,"aqua|Noida Sector-101|Noida Sector-76":2.0,"aqua|Noida Sector-101|Noida Sector-81":2.0,"aqua|Noida Sector-81|Noida Sector-101":2.0,"aqua|Noida Sector-81|NSEZ":2.0,"aqua|NSEZ|Noida Sector-81":2.0,"aqua|NSEZ|Noida Sector-83":2.0,"aqua|Noida Sector-83|NSEZ":2.0,"aqua|Noida Sector-83|Noida Sector-137":2.0,"aqua|Noida Sector-137|Noida Sector-83":2.0,"aqua|Noida Sector-137|Noida Sector-142":2.0,"aqua|Noida Sector-142|Noida Sector-137":2.0,"aqua|Noida Sector-142|Noida Sector-143":2.0,"aqua|Noida Sector-143|Noida Sector-142":2.0,"aqua|Noida Sector-143|Noida Sector-144":2.0,"aqua|Noida Sector-144|Noida Sector-143":2.0,"aqua|Noida Sector-144|Noida Sector-145":2.0,"aqua|Noida Sector-145|Noida Sector-144":2.0,"aqua|Noida Sector-145|Noida Sector-146":2.0,"aqua|Noida Sector-146|Noida Sector-145":2.0,"aqua|Noida Sector-146|Noida Sector-147":2.0,"aqua|Noida Sector-147|Noida Sector-146":2.0,"aqua|Noida Sector-147|Noida Sector-148":2.0,"aqua|Noida Sector-148|Noida Sector-147":2.0,"aqua|Noida Sector-148|Knowledge Park-II":2.0,"aqua|Knowledge Park-II|Noida Sector-148":2.0,"aqua|Knowledge Park-II|Pari Chowk":2.0,"aqua|Pari Chowk|Knowledge Park-II":2.0,"aqua|Pari Chowk|Alpha-1":2.0,"aqua|Alpha-1|Pari Chowk":2.0,"aqua|Alpha-1|Delta-1":2.0,"aqua|Delta-1|Alpha-1":2.0,"aqua|Delta-1|GNIDA Office":2.0,"aqua|GNIDA Office|Delta-1":2.0,"aqua|GNIDA Office|Depot Station":2.0,"aqua|Depot Station|GNIDA Office":2.0};
     const NMRC_HOP_KM = {"Noida Sector-51|Noida Sector-50":1.27,"Noida Sector-50|Noida Sector-51":1.27,"Noida Sector-50|Noida Sector-76":1.0,"Noida Sector-76|Noida Sector-50":1.0,"Noida Sector-76|Noida Sector-101":1.16,"Noida Sector-101|Noida Sector-76":1.16,"Noida Sector-101|Noida Sector-81":0.91,"Noida Sector-81|Noida Sector-101":0.91,"Noida Sector-81|NSEZ":1.19,"NSEZ|Noida Sector-81":1.19,"NSEZ|Noida Sector-83":0.0,"Noida Sector-83|NSEZ":0.0,"Noida Sector-83|Noida Sector-137":1.46,"Noida Sector-137|Noida Sector-83":1.46,"Noida Sector-137|Noida Sector-142":1.68,"Noida Sector-142|Noida Sector-137":1.68,"Noida Sector-142|Noida Sector-143":1.1,"Noida Sector-143|Noida Sector-142":1.1,"Noida Sector-143|Noida Sector-144":1.39,"Noida Sector-144|Noida Sector-143":1.39,"Noida Sector-144|Noida Sector-145":1.21,"Noida Sector-145|Noida Sector-144":1.21,"Noida Sector-145|Noida Sector-146":1.73,"Noida Sector-146|Noida Sector-145":1.73,"Noida Sector-146|Noida Sector-147":1.5,"Noida Sector-147|Noida Sector-146":1.5,"Noida Sector-147|Noida Sector-148":1.62,"Noida Sector-148|Noida Sector-147":1.62,"Noida Sector-148|Knowledge Park-II":2.97,"Knowledge Park-II|Noida Sector-148":2.97,"Knowledge Park-II|Pari Chowk":1.1,"Pari Chowk|Knowledge Park-II":1.1,"Pari Chowk|Alpha-1":1.12,"Alpha-1|Pari Chowk":1.12,"Alpha-1|Delta-1":1.52,"Delta-1|Alpha-1":1.52,"Delta-1|GNIDA Office":1.27,"GNIDA Office|Delta-1":1.27,"GNIDA Office|Depot Station":0.86,"Depot Station|GNIDA Office":0.86};
+    // Fill in renamed & branch DMRC hops so every operational segment uses official DMRC running times
+    Object.assign(HOP_MINUTES, {
+      'red|Rithala|Dr. Baba Saheb Ambedkar Hospital': 2.1, 'red|Dr. Baba Saheb Ambedkar Hospital|Rithala': 2.1,
+      'red|Dr. Baba Saheb Ambedkar Hospital|Rohini': 2.0, 'red|Rohini|Dr. Baba Saheb Ambedkar Hospital': 2.0,
+      'red|Rohini|Madhuban Chowk': 2.1, 'red|Madhuban Chowk|Rohini': 2.1,
+      'yellow|Model Town|Guru Tegh Bahadur Nagar': 2.2, 'yellow|Guru Tegh Bahadur Nagar|Model Town': 2.2,
+      'yellow|Guru Tegh Bahadur Nagar|Vishwavidyalaya': 2.1, 'yellow|Vishwavidyalaya|Guru Tegh Bahadur Nagar': 2.1,
+      'yellow|Central Secretariat|Udyog Bhawan': 1.9, 'yellow|Udyog Bhawan|Central Secretariat': 1.9,
+      'yellow|Udyog Bhawan|Lok Kalyan Marg': 2.1, 'yellow|Lok Kalyan Marg|Udyog Bhawan': 2.1,
+      'pink|Mayur Vihar-I|Shri Ram Mandir Mayur Vihar': 2.4, 'pink|Shri Ram Mandir Mayur Vihar|Mayur Vihar-I': 2.4,
+      'pink|Shri Ram Mandir Mayur Vihar|Trilokpuri-Sanjay Lake': 2.2, 'pink|Trilokpuri-Sanjay Lake|Shri Ram Mandir Mayur Vihar': 2.2,
+      'green|Kirti Nagar|Satguru Ram Singh Marg': 2.2, 'green|Satguru Ram Singh Marg|Kirti Nagar': 2.2,
+      'green|Satguru Ram Singh Marg|Ashok Park Main': 2.4, 'green|Ashok Park Main|Satguru Ram Singh Marg': 2.4,
+      'pink|Maujpur-Babarpur|Gokulpuri': 2.3, 'pink|Gokulpuri|Maujpur-Babarpur': 2.3,
+      'pink|Gokulpuri|Johri Enclave': 2.2, 'pink|Johri Enclave|Gokulpuri': 2.2,
+      'pink|Johri Enclave|Shiv Vihar': 2.1, 'pink|Shiv Vihar|Johri Enclave': 2.1,
+      'magenta|Deepali Chowk|Madhuban Chowk': 2.2, 'magenta|Madhuban Chowk|Deepali Chowk': 2.2,
+      'magenta|Madhuban Chowk|Uttari Pitampura-Prashant Vihar': 2.3, 'magenta|Uttari Pitampura-Prashant Vihar|Madhuban Chowk': 2.3,
+      'magenta|Uttari Pitampura-Prashant Vihar|Haiderpur Village': 2.2, 'magenta|Haiderpur Village|Uttari Pitampura-Prashant Vihar': 2.2,
+      'magenta|Haiderpur Village|Haiderpur Badli Mor': 2.1, 'magenta|Haiderpur Badli Mor|Haiderpur Village': 2.1,
+      'magenta|Haiderpur Badli Mor|Bhalswa': 2.5, 'magenta|Bhalswa|Haiderpur Badli Mor': 2.5,
+      'magenta|Bhalswa|Majlis Park': 2.4, 'magenta|Majlis Park|Bhalswa': 2.4
+    });
+    // Official DMRC commissioned section lengths (km) so inner-Delhi dense hops and outer-NCR stretches
+    // reflect true track distances while summing to each corridor's official LINE_META length.
+    const DMRC_SECTION_KM = {
+      yellow: [
+        [0, 3, 4.37],    // Samaypur Badli – Jahangirpuri
+        [3, 8, 6.36],    // Jahangirpuri – Vishwavidyalaya
+        [8, 17, 9.45],   // Vishwavidyalaya – Central Secretariat (dense Old/Central Delhi)
+        [17, 27, 12.53], // Central Secretariat – Qutab Minar
+        [27, 36, 16.31]  // Qutab Minar – Millennium City Centre Gurugram
+      ],
+      violet: [
+        [0, 7, 9.37],    // Kashmere Gate – Central Secretariat (Heritage Line)
+        [7, 19, 14.37],  // Central Secretariat – Sarita Vihar
+        [19, 22, 5.66],  // Sarita Vihar – Badarpur Border
+        [22, 31, 13.74], // Badarpur Border – Escorts Mujesar (Faridabad)
+        [31, 33, 3.20]   // Escorts Mujesar – Raja Nahar Singh (Ballabhgarh)
+      ],
+      blue: [
+        [0, 8, 8.76],    // Dwarka Sector-21 – Dwarka-Kakrola
+        [8, 29, 22.80],  // Dwarka-Kakrola – Barakhamba Road
+        [29, 32, 2.80],  // Barakhamba Road – Indraprastha (Central Delhi)
+        [32, 43, 15.08], // Indraprastha – Noida City Centre
+        [43, 49, 6.67]   // Noida City Centre – Noida Electronic City
+      ],
+      red: [
+        [0, 8, 8.90],    // Rithala – Inderlok
+        [8, 13, 5.25],   // Inderlok – Kashmere Gate
+        [13, 20, 10.76], // Kashmere Gate – Dilshad Garden
+        [20, 28, 9.64]   // Dilshad Garden – Shaheed Sthal (New Bus Adda)
+      ]
+    };
+    const DMRC_HOP_KM_CACHE = (() => {
+      const map = Object.create(null);
+      Object.entries(DMRC_SECTION_KM).forEach(([lid, sections]) => {
+        const stops = CORRIDOR_STATIONS[lid];
+        if (!stops) return;
+        sections.forEach(([startIdx, endIdx, km]) => {
+          const perHop = km / (endIdx - startIdx);
+          for (let i = startIdx; i < endIdx && i + 1 < stops.length; i++) {
+            map[lid + '|' + stops[i] + '|' + stops[i + 1]] = perHop;
+            map[lid + '|' + stops[i + 1] + '|' + stops[i]] = perHop;
+          }
+        });
+      });
+      return map;
+    })();
     function stationHopKm(line, from, to) {
       const fallback = CORRIDOR_KM_PER_HOP[line] || 1.3;
       if (line === 'aqua') return NMRC_HOP_KM[from + '|' + to] ?? fallback;
       if (line === 'rrts') return trackInterval(RRTS_MATRIX_STATIONS, RRTS_TRACK_KM, from, to) ?? fallback;
       if (line === 'meerut') return trackInterval(MEERUT_MATRIX_STATIONS, MEERUT_TRACK_KM, from, to) ?? fallback;
-      return fallback;
+      return DMRC_HOP_KM_CACHE[line + '|' + from + '|' + to] ?? fallback;
     }
     function buildRoutingGraph(includeUpcoming) {
       const cacheKey = includeUpcoming ? 'up' : 'op';
@@ -7946,7 +8079,7 @@ function publicPlacesAt(station) {
         passengerStops(CORRIDOR_STATIONS.meerut).includes(dest);
       const transferPenalty = preference === 'min_transfer'
         ? 1 + Object.values(adj).flat().reduce((sum, edge) => sum + edge.km + (edge.isSkywalk ? 8 : 0), 0)
-        : 6;
+        : 2.5;
       const dist = {}, prev = {}, visited = new Set();
       const startKey = `${origin}|START`;
       dist[startKey] = 0;
@@ -8052,7 +8185,7 @@ function publicPlacesAt(station) {
       let dmrcKm = 0, hasDmrcStandard = false;
       legs.forEach((leg, idx) => {
         totalKm += leg.km;
-        if (idx > 0 && !leg.isSkywalk) totalMinutes += 4;
+        if (idx > 0 && !leg.isSkywalk) totalMinutes += 5;
         if (leg.isSkywalk) { const sw = getSkywalkLink(leg.from, leg.to); leg.walkMins = sw ? sw.walkMins : 4; totalMinutes += leg.walkMins; leg.fare = 0; return; }
         let legFare = 0;
         if (leg.lineId === 'rrts') {
@@ -8100,7 +8233,7 @@ function publicPlacesAt(station) {
           hasDmrcStandard = true;
           dmrcKm += leg.km;
           legFare = null; // part of combined DMRC slab
-          totalMinutes += runningMinutes(leg, 2);
+          totalMinutes += runningMinutes(leg, 2.15) + (leg.stops.length - 1) * 0.25;
         }
         leg.fare = legFare;
       });
@@ -8515,19 +8648,29 @@ function publicPlacesAt(station) {
         : 'Check the departure display for ' + towards + '.';
       return {label, hint, source: operatorUrl, operator};
     }
+    let routePreference = 'shortest';
+    function setRoutePreference(pref) {
+      routePreference = pref === 'shortest' ? 'shortest' : 'min_transfer';
+      calculateRoute(false);
+    }
     function rankedRouteOptions(origin, dest, upcoming, day, time, coach) {
-      const options = [];
+      const byPref = {};
       for (const preference of ['min_transfer', 'shortest']) {
         const steps = findBestRoute(origin, dest, upcoming, preference);
         if (!steps) continue;
         const key = JSON.stringify(steps.map(step => [step.to, step.lineId]));
-        if (options.some(option => option.key === key)) continue;
         const summary = computeOfficialFareAndTime(steps, day, time, coach);
         const rides = summary.legs.filter(leg => !leg.isSkywalk)
           .flatMap(leg => splitLegIntoRuns(leg, upcoming));
-        options.push({ steps, key, summary, changes: Math.max(0, rides.length - 1) });
+        byPref[preference] = { preference, steps, key, summary, changes: Math.max(0, rides.length - 1) };
       }
-      return options.sort((a, b) => a.changes - b.changes || a.summary.standardFare - b.summary.standardFare);
+      const list = [];
+      if (byPref.min_transfer) list.push(byPref.min_transfer);
+      if (byPref.shortest && (!byPref.min_transfer || byPref.shortest.key !== byPref.min_transfer.key)) {
+        list.push(byPref.shortest);
+      }
+      list.byPref = byPref;
+      return list;
     }
     function stationGuidanceLink(name, label) {
       return `<button type="button" class="v-link" data-act="locate" data-station="${escHtml(name)}">${escHtml(label)}</button>`;
@@ -8595,8 +8738,12 @@ function publicPlacesAt(station) {
           </div>`;
         return;
       }
-      if (!options[selected]) selected = 0;
-      const { steps, summary } = options[selected];
+      const byPref = options.byPref || {};
+      const activeOpt = byPref[routePreference] || options[selected] || options[0];
+      const { steps, summary } = activeOpt;
+      const minOpt = byPref.min_transfer || activeOpt;
+      const shortOpt = byPref.shortest || activeOpt;
+      const sameRouteModes = minOpt.key === shortOpt.key;
       lastRoute = { steps, origin, dest, summary, includeUpcoming, dayType, timeType };
       if (userInitiated) saveRecentRoute(origin, dest);
       // Expand each line-leg into the individual trains actually boarded (with official "Towards" terminals)
@@ -8698,7 +8845,7 @@ function publicPlacesAt(station) {
           <div class="desk-route-metrics grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="p-3 rounded-xl bg-slate-900 text-white"><div class="text-[10px] uppercase font-bold text-slate-400">Estimated QR fare</div><div class="text-xl font-extrabold mt-0.5">${summary.fareIncomplete ? "Check fare" : displayFare(summary.standardFare)}</div></div>
             <div class="p-3 rounded-xl bg-emerald-600 text-white"><div class="text-[10px] uppercase font-bold text-emerald-100">Estimated card fare</div><div class="text-xl font-extrabold mt-0.5">${summary.fareIncomplete ? "Check fare" : displayFare(summary.smartCardFare)}</div></div>
-            <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Est. Time</div><div class="text-xl font-extrabold mt-0.5">${summary.totalMinutes} min</div></div>
+            <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Est. Time</div><div class="text-xl font-extrabold mt-0.5">${summary.totalMinutes >= 60 ? `${Math.floor(summary.totalMinutes / 60)}h ${summary.totalMinutes % 60}m` : `${summary.totalMinutes} min`}</div>${summary.totalMinutes >= 60 ? `<div class="text-[11px] text-slate-500 mt-0.5">${summary.totalMinutes} min total</div>` : ""}</div>
             <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><div class="text-[10px] uppercase font-bold text-slate-500">Route km • Changes</div><div class="text-base font-extrabold mt-1">${summary.totalKm} km • ${interchanges}</div><div class="text-xs text-slate-600 mt-1">${new Set([origin, ...steps.map(step => step.to)]).size} stations on this trip</div></div>
           </div>
           ${summary.fareIncomplete ? '' : renderCommuteEstimator(summary.standardFare, summary.smartCardFare)}
@@ -8716,7 +8863,23 @@ function publicPlacesAt(station) {
           ${realLegs.some(leg => leg.lineId === 'rrts' || leg.lineId === 'meerut') ? '<p class="text-xs text-slate-600">NCRTC station-pair fares are estimates. NCMC loyalty points are earned separately. <a class="v-link" href="https://namobharat.ncrtc.in/web/" target="_blank" rel="noopener">Check NCRTC fare</a></p>' : ''}
           ${summary.integratedTickets.map(ticket => `<p class="text-xs text-slate-600">NCRTC through fare · ${escHtml(ticket.from)} → ${escHtml(ticket.to)} · ${ticket.amount === null ? 'Check NCRTC for the fare' : `₹${ticket.amount} estimated`} · <a class="v-link" href="https://namobharat.ncrtc.in/web/" target="_blank" rel="noopener noreferrer">NCRTC fare calculator</a></p>`).join('')}
           <div class="flex h-2 rounded-full overflow-hidden bg-slate-100">${realLegs.map(l => `<span title="${escHtml(LINE_META[l.lineId].name)}" style="flex:${l.stops.length - 1};background:${LINE_META[l.lineId].color}"></span>`).join('')}</div>
-          <section class="route-itinerary" aria-label="Route itinerary"><h3>Route itinerary</h3>${legsHtml}</section>
+          <section class="route-itinerary" aria-label="Route itinerary">
+            <div class="route-itinerary-head">
+              <h3>Route itinerary</h3>
+              <div class="route-mode-switch" role="group" aria-label="Route preference">
+                <button type="button" class="route-mode-btn" aria-pressed="${routePreference === 'shortest'}" onclick="setRoutePreference('shortest')">
+                  <span>Shortest Route</span>
+                  <span class="route-mode-meta">${shortOpt.summary.totalKm} km · ${shortOpt.summary.totalMinutes}m</span>
+                </button>
+                <button type="button" class="route-mode-btn" aria-pressed="${routePreference === 'min_transfer'}" onclick="setRoutePreference('min_transfer')">
+                  <span>Minimum Interchange</span>
+                  <span class="route-mode-meta">${minOpt.changes} chg · ${minOpt.summary.totalKm} km</span>
+                </button>
+                ${sameRouteModes ? '<span class="route-mode-same">Same optimal path</span>' : ''}
+              </div>
+            </div>
+            ${legsHtml}
+          </section>
           <details class="corridor-schedule">
             <summary>Corridor timetable overview</summary>
             <p class="corridor-schedule-note">Reference hours supplied for each corridor, in IST. Use station-specific departures above when available.</p>
