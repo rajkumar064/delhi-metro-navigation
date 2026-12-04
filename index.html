@@ -740,6 +740,74 @@
     .route-mode-btn[aria-pressed="true"] .route-mode-meta { opacity: 0.88; }
     .route-mode-same { font-size: 0.72rem; font-weight: 600; color: var(--desk-muted); padding: 0 0.35rem; }
 
+    /* Clean full-width interchange bar (DMRC-style: crossing arrows + Change here + walking mins) */
+    .route-interchange-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-block: 0.65rem;
+      padding: 0.72rem 1rem;
+      border: 1px solid var(--desk-border-strong);
+      border-radius: 6px;
+      background: var(--desk-surface);
+      color: var(--desk-ink);
+    }
+    .route-interchange-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+      min-width: 0;
+    }
+    .route-interchange-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--desk-ink);
+      shrink: 0;
+    }
+    .route-interchange-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--desk-ink);
+    }
+    .route-interchange-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--desk-ink-soft);
+    }
+    .route-interchange-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      shrink: 0;
+    }
+    .route-interchange-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--desk-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .route-interchange-walk-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--desk-ink-soft);
+      shrink: 0;
+    }
+    .route-interchange-link {
+      font-size: 0.78rem;
+      margin-left: 0.25rem;
+    }
     #tab-planner .route-leg {
       display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem;
       margin-block: 0.65rem; padding: 0.9rem; border: 1px solid var(--journey-border);
@@ -7447,15 +7515,23 @@ function publicPlacesAt(station) {
       btn.textContent = `↻ Auto-Reverse: ${simState.autoReverse ? 'ON' : 'OFF'}`;
       setActive(btn, simState.autoReverse, 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40', 'bg-slate-800 text-slate-300 border-slate-600');
     }
-    function toggleFollowTrain() {
-      simState.followTrain = !simState.followTrain;
+    function setFollowTrain(enabled, minScale = 0.95) {
+      simState.followTrain = Boolean(enabled);
       const btn = $('sim-follow-btn');
-      btn.textContent = `◎ Follow Metro: ${simState.followTrain ? 'ON' : 'OFF'}`;
-      setActive(btn, simState.followTrain, 'bg-sky-600/30 text-sky-200 border-sky-400/50', 'bg-slate-800 text-slate-300 border-slate-600');
-      if (simState.followTrain && mapTransform.scale < 0.8) {
-        mapTransform.scale = 0.9;
-        renderSchematicMap();
+      if (btn) {
+        btn.textContent = `◎ Follow Metro: ${simState.followTrain ? 'ON' : 'OFF'}`;
+        setActive(btn, simState.followTrain, 'bg-sky-600/30 text-sky-200 border-sky-400/50', 'bg-slate-800 text-slate-300 border-slate-600');
       }
+      if (simState.followTrain) {
+        if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
+        if (mapTransform.scale < minScale) {
+          mapTransform.scale = minScale;
+          renderSchematicMap();
+        }
+      }
+    }
+    function toggleFollowTrain() {
+      setFollowTrain(!simState.followTrain, 0.9);
     }
     function scrubTrainProgress(val) {
       if (simState.walk) return;
@@ -7661,11 +7737,12 @@ function publicPlacesAt(station) {
       doorTxt.textContent = doorsOpen ? 'OPEN' : 'CLOSED';
       doorTxt.className = `text-[10px] font-bold ${doorsOpen ? 'text-emerald-400' : 'text-slate-400'}`;
       $('sim-progress-slider').value = Math.round(simState.progress * 1000);
-      if (simState.followTrain) {
+      if (simState.followTrain && !isPanning && !activePinchDist) {
+        const focusY = isPhone() ? viewSize.h * 0.56 : viewSize.h / 2;
         mapTransform.x = viewSize.w / 2 - x * mapTransform.scale;
-        mapTransform.y = viewSize.h / 2 - y * mapTransform.scale;
+        mapTransform.y = focusY - y * mapTransform.scale;
         applyMapTransform();
-      } else if (simState.journey) keepSimInView(x, y);
+      } else if (!simState.followTrain && simState.journey) keepSimInView(x, y);
     }
 
     // =========================================================================
@@ -8568,12 +8645,24 @@ function publicPlacesAt(station) {
           return from >= 0 && (stops[from - 1] === step.to || stops[from + 1] === step.to);
         }));
       const legsHtml = displayLegs.map((leg, i) => {
+        const iconInterchange = '<svg class="route-interchange-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>';
+        const iconWalk = '<svg class="route-interchange-walk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.75"/><path d="M10.5 21l1.5-5.5 2.5 2v4.5"/><path d="M12 10.5l-2.5 3.5-2.5-1"/><path d="M12.5 9.5l3 2 2.5-.5"/><path d="M12.5 9.5l-1 5.5-3.5 5"/></svg>';
         if (leg.isSkywalk) {
-          return `<div class="flex items-start">
-              <div class="w-[42%] sm:w-56 shrink-0 pr-4"></div>
-              <div class="flex-1 min-w-0 py-1.5 pl-7">
-                <span class="inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-md border border-sky-400 bg-sky-100 text-sky-900 text-[11px] font-bold shadow-sm">⇄ Walk via ${leg.from === 'Dhaula Kuan' || leg.to === 'Dhaula Kuan' ? 'FOB' : 'Skywalk'} to ${escHtml(leg.to)} <span class="font-semibold text-sky-700">• ~${leg.walkMins || 4} min</span> · ${stationGuidanceLink(leg.from,"Connection details")}</span>
+          const nextLeg = displayLegs[i + 1];
+          const nextMeta = nextLeg && !nextLeg.isSkywalk ? LINE_META[nextLeg.lineId] : null;
+          const viaLabel = leg.from === 'Dhaula Kuan' || leg.to === 'Dhaula Kuan' ? 'FOB' : 'Skywalk';
+          const walkMin = leg.walkMins || 5;
+          return `<div class="route-interchange-bar" role="note" aria-label="Interchange via ${viaLabel}">
+              <div class="route-interchange-left">
+                ${iconInterchange}
+                <span class="route-interchange-title">Change here</span>
+                <span class="route-interchange-sub">
+                  ${nextMeta ? `<span class="route-interchange-dot" style="background:${nextMeta.color}"></span>` : ''}
+                  Move via ${viaLabel} towards ${escHtml(nextMeta ? nextMeta.shortName : leg.to)}
+                </span>
+                <span class="route-interchange-link">${stationGuidanceLink(leg.from, 'Connection details')}</span>
               </div>
+              <div class="route-interchange-right">${iconWalk}<span>${walkMin} Mins</span></div>
             </div>`;
         }
         const m = LINE_META[leg.lineId];
@@ -8581,11 +8670,18 @@ function publicPlacesAt(station) {
         const sameTicket = prev?.integratedNcrtc && leg.integratedNcrtc;
         const ncrtcTicketHeader = leg.integratedNcrtc && !prev?.integratedNcrtc
           ? '<p class="poi-card font-bold">Namo Bharat + Meerut Metro · One NCRTC ticket</p>' : '';
-        const changeNote = i > 0 && prev && !prev.isSkywalk ? `<div class="route-change-note flex items-start">
-              <div class="w-[42%] sm:w-56 shrink-0 pr-4"></div>
-              <div class="flex-1 min-w-0 py-1.5 pl-7">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-yellow-500 bg-yellow-200 text-yellow-900 text-[11px] font-bold shadow-sm">Change Train <span class="font-semibold text-yellow-800">• ${sameTicket ? 'same NCRTC ticket' : leg.sameLineChange ? 'same line' : '~4 min estimate'}</span> · ${stationGuidanceLink(leg.from,'Corridor and gates')}</span>
+        const changeMins = leg.sameLineChange ? 3 : 5;
+        const changeNote = i > 0 && prev && !prev.isSkywalk ? `<div class="route-interchange-bar route-change-note" role="note" aria-label="Interchange to ${escHtml(m.shortName)}">
+              <div class="route-interchange-left">
+                ${iconInterchange}
+                <span class="route-interchange-title">Change here</span>
+                <span class="route-interchange-sub">
+                  <span class="route-interchange-dot" style="background:${m.color}"></span>
+                  Move towards ${escHtml(m.shortName)}${sameTicket ? ' (same NCRTC ticket)' : leg.sameLineChange ? ' (same line)' : ''}
+                </span>
+                <span class="route-interchange-link">${stationGuidanceLink(leg.from, 'Corridor & gates')}</span>
               </div>
+              <div class="route-interchange-right">${iconWalk}<span>${changeMins} Mins</span></div>
             </div>` : '';
         const towards = leg.towards || getLegTowards(leg, lastRoute.includeUpcoming);
         const boarding = boardingInfo(leg, towards);
@@ -8864,9 +8960,10 @@ function publicPlacesAt(station) {
       $('sim-walker').setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${Math.max(0.6, currentNodeK).toFixed(2)})`);
       $('sim-progress-slider').value = Math.round(f * 1000);
       if (!simState.followTrain) keepSimInView(x, y);
-      if (simState.followTrain) {
+      if (simState.followTrain && !isPanning && !activePinchDist) {
+        const focusY = isPhone() ? viewSize.h * 0.56 : viewSize.h / 2;
         mapTransform.x = viewSize.w / 2 - x * mapTransform.scale;
-        mapTransform.y = viewSize.h / 2 - y * mapTransform.scale;
+        mapTransform.y = focusY - y * mapTransform.scale;
         applyMapTransform();
       }
       if (f >= 1) {
@@ -8915,6 +9012,17 @@ function publicPlacesAt(station) {
       const first = journey.legs.findIndex(l => l.type === 'train');
       if (first < 0) return;
       startJourneyLeg(journey, first);
+      if (!isDesktop()) {
+        setFollowTrain(true, 1.05);
+        requestAnimationFrame(() => {
+          if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
+          if (mapTransform.scale < 1.05) {
+            mapTransform.scale = 1.05;
+            renderSchematicMap();
+          }
+          renderTrainPosition();
+        });
+      }
       const trains = journey.legs.filter(l => l.type === 'train').length;
       if (trains > 1) showToast(`Ride started — ${trains - 1} change${trains > 2 ? 's' : ''} on the way`);
     }
